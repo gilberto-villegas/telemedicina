@@ -124,25 +124,24 @@ export default function DoctorPatientDetailPage() {
         </Link>
 
         {/* Header Profile */}
-        <div className="relative mb-12">
-          <div className="absolute inset-0 bg-blue-600 rounded-[3rem] -rotate-1 opacity-[0.03] scale-105 pointer-events-none" />
-          <div className="relative flex flex-col md:flex-row items-center gap-8 bg-white/40 backdrop-blur-xl p-10 rounded-[2.5rem] border border-white shadow-2xl shadow-blue-500/5">
-            <div className="w-32 h-32 rounded-[2rem] bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-black shadow-xl shadow-blue-500/20">
+        <div className="relative mb-8">
+          <div className="flex flex-col sm:flex-row items-center gap-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-700 to-purple-600 flex items-center justify-center text-white text-2xl font-black shadow-sm shrink-0">
               {patient.first_name[0]}{patient.last_name[0]}
             </div>
-            <div className="flex-1 text-center md:text-left">
-              <div className="flex flex-col md:flex-row md:items-center gap-4 mb-3">
-                <h1 className="text-4xl font-black text-slate-900 tracking-tight uppercase">
-                  {patient.first_name} <span className="text-blue-600">{patient.last_name}</span>
+            <div className="flex-1 text-center sm:text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  {patient.first_name} <span className="text-blue-700">{patient.last_name}</span>
                 </h1>
-                <div className="px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest border border-blue-100 mx-auto md:mx-0">
+                <div className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100 mx-auto sm:mx-0">
                   Paciente Verificado
                 </div>
               </div>
-              <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-slate-500 font-medium">
-                <span className="flex items-center gap-2"><CreditCard className="h-4 w-4 text-blue-400" /> CI: {patient.document_id}</span>
-                <span className="flex items-center gap-2"><Mail className="h-4 w-4 text-blue-400" /> {patient.email}</span>
-                <span className="flex items-center gap-2"><Phone className="h-4 w-4 text-blue-400" /> {patient.phone}</span>
+              <div className="flex flex-wrap justify-center sm:justify-start gap-x-6 gap-y-1 text-xs text-slate-500 font-medium">
+                {patient.document_id && <span className="flex items-center gap-1.5"><CreditCard className="h-3.5 w-3.5 text-blue-600" /> CI: {patient.document_id}</span>}
+                <span className="flex items-center gap-1.5"><Mail className="h-3.5 w-3.5 text-blue-600" /> {patient.email}</span>
+                {patient.phone && <span className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5 text-blue-600" /> {patient.phone}</span>}
               </div>
             </div>
           </div>

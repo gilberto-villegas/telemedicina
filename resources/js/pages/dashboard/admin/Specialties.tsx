@@ -14,6 +14,7 @@ import {
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Specialty {
     id: string;
@@ -28,6 +29,11 @@ export default function AdminSpecialties() {
     const [isAdding, setIsAdding] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [newSpecialtyName, setNewSpecialtyName] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+
+    const totalPages = Math.ceil(specialties.length / itemsPerPage);
+    const paginatedSpecialties = specialties.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     useEffect(() => {
         const currentUser = authService.getUser();
@@ -90,48 +96,48 @@ export default function AdminSpecialties() {
 
     return (
         <DashboardLayout user={user}>
-            <div className="max-w-4xl mx-auto space-y-8 pb-20 uppercase font-bold">
+            <div className="max-w-4xl mx-auto space-y-8 pb-20 font-bold">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
                     <div className="flex items-center gap-4">
-                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-100 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
+                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-200/80 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
                             <ChevronLeft className="h-5 w-5 text-slate-500" />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">ESPECIALIDADES</h1>
-                            <p className="text-slate-500 text-sm tracking-widest">CONFIGURACIÓN DE CATÁLOGO MÉDICO</p>
+                            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Especialidades Médicas</h1>
+                            <p className="text-slate-500 text-xs sm:text-sm tracking-wider uppercase">Configuración de catálogo y áreas médicas</p>
                         </div>
                     </div>
                     <Button 
                         onClick={() => { setIsAdding(true); setEditingId(null); setNewSpecialtyName(''); }}
-                        className="h-14 px-8 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black shadow-xl shadow-blue-500/20 gap-2 border-none transition-all active:scale-95"
+                        className="h-12 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-md shadow-blue-700/20 gap-2 border-none transition-all active:scale-95 cursor-pointer"
                     >
-                        <Plus className="w-5 h-5" /> AGREGAR NUEVA
+                        <Plus className="w-4 h-4" /> Agregar Especialidad
                     </Button>
                 </div>
 
                 {/* Content */}
                 <div className="grid gap-4">
                     {isAdding && (
-                        <Card className="rounded-3xl border-2 border-dashed border-blue-200 bg-blue-50/30 overflow-hidden animate-in fade-in slide-in-from-top-4">
-                            <CardContent className="p-6 flex items-center gap-4">
-                                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600">
+                        <Card className="rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/40 overflow-hidden animate-in fade-in slide-in-from-top-4 shadow-sm">
+                            <CardContent className="p-5 sm:p-6 flex items-center gap-4">
+                                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 shrink-0">
                                     <BookOpen className="w-6 h-6" />
                                 </div>
                                 <input 
                                     type="text" 
                                     autoFocus
-                                    placeholder="NOMBRE DE LA ESPECIALIDAD..."
-                                    className="flex-1 h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-bold focus:ring-2 focus:ring-blue-500/20 transition-all"
+                                    placeholder="Nombre de la especialidad..."
+                                    className="flex-1 h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-medium focus:ring-2 focus:ring-blue-600 focus:outline-none transition-all"
                                     value={newSpecialtyName}
                                     onChange={(e) => setNewSpecialtyName(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
                                 />
-                                <div className="flex gap-2">
-                                    <Button onClick={handleAdd} className="bg-emerald-500 hover:bg-emerald-600 text-white h-12 w-12 rounded-xl p-0">
-                                        <CheckCircle2 className="w-5 h-5" />
+                                <div className="flex gap-2 shrink-0">
+                                    <Button onClick={handleAdd} className="bg-blue-700 hover:bg-blue-800 text-white h-12 px-4 rounded-xl font-bold cursor-pointer">
+                                        <CheckCircle2 className="w-5 h-5 mr-1 sm:inline hidden" /> Guardar
                                     </Button>
-                                    <Button onClick={() => setIsAdding(false)} variant="ghost" className="text-rose-500 hover:bg-rose-50 h-12 w-12 rounded-xl p-0">
+                                    <Button onClick={() => setIsAdding(false)} variant="ghost" className="text-slate-500 hover:bg-slate-100 h-12 w-12 rounded-xl p-0 cursor-pointer">
                                         <X className="w-5 h-5" />
                                     </Button>
                                 </div>
@@ -141,60 +147,71 @@ export default function AdminSpecialties() {
 
                     <div className="space-y-4">
                         {specialties.length === 0 ? (
-                            <div className="p-20 text-center text-slate-400 tracking-widest font-black uppercase bg-white/70 backdrop-blur-xl rounded-[2.5rem] border border-white/40">NO HAY ESPECIALIDADES CONFIGURADAS</div>
+                            <div className="p-16 text-center text-slate-500 tracking-wide font-bold bg-white rounded-2xl border border-slate-200/80 shadow-sm">No hay especialidades configuradas</div>
                         ) : (
-                            specialties.map(spec => (
-                                <div key={spec.id} className="group p-6 flex items-center justify-between bg-white/70 backdrop-blur-xl rounded-[2rem] border border-white/40 shadow-lg shadow-slate-200/20 hover:scale-[1.01] transition-all hover:shadow-blue-500/10">
-                                    {editingId === spec.id ? (
-                                        <div className="flex-1 flex items-center gap-4">
-                                            <input 
-                                                type="text" 
-                                                autoFocus
-                                                className="flex-1 h-14 bg-white/50 border border-blue-200 rounded-2xl px-5 text-sm font-bold focus:ring-2 focus:ring-blue-500/20 transition-all"
-                                                value={newSpecialtyName}
-                                                onChange={(e) => setNewSpecialtyName(e.target.value)}
-                                                onKeyDown={(e) => e.key === 'Enter' && handleUpdate(spec.id)}
-                                            />
-                                            <div className="flex gap-2">
-                                                <Button onClick={() => handleUpdate(spec.id)} className="bg-emerald-500 hover:bg-emerald-600 text-white h-12 w-12 rounded-xl p-0">
-                                                    <CheckCircle2 className="w-5 h-5" />
-                                                </Button>
-                                                <Button onClick={() => setEditingId(null)} variant="ghost" className="text-slate-400 hover:bg-slate-100 h-12 w-12 rounded-xl p-0">
-                                                    <X className="w-5 h-5" />
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <div className="flex items-center gap-6">
-                                                <div className="w-14 h-14 bg-blue-50/50 rounded-2xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all duration-500 shadow-inner">
-                                                    <BookOpen className="w-7 h-7" />
-                                                </div>
-                                                <div>
-                                                    <div className="font-black text-slate-900 group-hover:text-blue-700 transition-colors tracking-tight text-xl leading-tight">{spec.name}</div>
-                                                    <div className="text-[10px] text-blue-500 font-black uppercase tracking-[0.2em] mt-1">REGISTRO SISTEMA</div>
+                            <>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {paginatedSpecialties.map(spec => (
+                                    <div key={spec.id} className="group p-4 sm:p-5 flex items-center justify-between bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all">
+                                        {editingId === spec.id ? (
+                                            <div className="w-full flex flex-col sm:flex-row items-center gap-2">
+                                                <input 
+                                                    type="text" 
+                                                    autoFocus
+                                                    className="w-full h-11 bg-slate-50 border border-blue-300 rounded-xl px-3 text-sm font-medium focus:ring-2 focus:ring-blue-600 transition-all"
+                                                    value={newSpecialtyName}
+                                                    onChange={(e) => setNewSpecialtyName(e.target.value)}
+                                                    onKeyDown={(e) => e.key === 'Enter' && handleUpdate(spec.id)}
+                                                />
+                                                <div className="flex gap-1.5 self-end sm:self-auto shrink-0">
+                                                    <Button onClick={() => handleUpdate(spec.id)} className="bg-blue-700 hover:bg-blue-800 text-white h-11 px-3 rounded-xl cursor-pointer font-bold text-xs">
+                                                        <CheckCircle2 className="w-4 h-4 mr-1" /> Guardar
+                                                    </Button>
+                                                    <Button onClick={() => setEditingId(null)} variant="ghost" className="text-slate-500 hover:bg-slate-100 h-11 w-11 rounded-xl p-0 cursor-pointer">
+                                                        <X className="w-4 h-4" />
+                                                    </Button>
                                                 </div>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <Button 
-                                                    onClick={() => { setEditingId(spec.id); setNewSpecialtyName(spec.name); setIsAdding(false); }}
-                                                    variant="ghost" 
-                                                    className="h-12 w-12 p-0 rounded-2xl hover:bg-blue-50 hover:text-blue-600 hover:scale-110 transition-all"
-                                                >
-                                                    <Pencil className="w-5 h-5" />
-                                                </Button>
-                                                <Button 
-                                                    onClick={() => handleDelete(spec.id)}
-                                                    variant="ghost" 
-                                                    className="h-12 w-12 p-0 rounded-2xl hover:bg-rose-50 hover:text-rose-600 hover:scale-110 transition-all"
-                                                >
-                                                    <Trash2 className="w-5 h-5" />
-                                                </Button>
-                                            </div>
-                                        </>
-                                    )}
+                                        ) : (
+                                            <>
+                                                <div className="flex items-center gap-3.5 min-w-0">
+                                                    <div className="w-11 h-11 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors shrink-0">
+                                                        <BookOpen className="w-5 h-5" />
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="font-bold text-slate-900 group-hover:text-blue-700 transition-colors text-sm sm:text-base leading-tight truncate">{spec.name}</div>
+                                                        <div className="text-[10px] text-purple-600 font-bold tracking-wide mt-1">Especialidad Médica</div>
+                                                    </div>
+                                                </div>
+                                                <div className="flex gap-1 shrink-0 ml-2">
+                                                    <Button 
+                                                        onClick={() => { setEditingId(spec.id); setNewSpecialtyName(spec.name); setIsAdding(false); }}
+                                                        variant="ghost" 
+                                                        className="h-9 w-9 p-0 rounded-xl hover:bg-blue-50 hover:text-blue-700 transition-all cursor-pointer text-slate-500"
+                                                    >
+                                                        <Pencil className="w-4 h-4" />
+                                                    </Button>
+                                                    <Button 
+                                                        onClick={() => handleDelete(spec.id)}
+                                                        variant="ghost" 
+                                                        className="h-9 w-9 p-0 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer text-slate-500 hover:text-rose-600"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </Button>
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                ))}
                                 </div>
-                            ))
+                                <PaginationControl
+                                    currentPage={currentPage}
+                                    totalPages={totalPages}
+                                    totalItems={specialties.length}
+                                    itemsPerPage={itemsPerPage}
+                                    onPageChange={setCurrentPage}
+                                />
+                            </>
                         )}
                     </div>
                 </div>

@@ -4,6 +4,7 @@ import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Users, Search, FileText, MessageSquare, Phone, Mail, CreditCard, Calendar, ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Patient {
   id: string;
@@ -46,6 +47,12 @@ export default function PatientsPage() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm]);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -71,22 +78,23 @@ export default function PatientsPage() {
     p.email?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const totalPages = Math.ceil(filteredPatients.length / itemsPerPage);
+  const paginatedPatients = filteredPatients.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <DashboardLayout user={user}>
       <div className="max-w-5xl mx-auto space-y-10 pb-20">
-        {/* Header Section (Synced with other views) */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20 mb-10">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-          
-          <div className="relative z-10">
-            <Link to="/dashboard/doctor" className="group inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all mb-6">
-              <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-1" />
+        {/* Header Section */}
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm mb-6">
+          <div className="relative z-10 space-y-1.5">
+            <Link to="/dashboard/doctor" className="group inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-white/25 transition-all mb-1">
+              <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
               Regresar al Panel
             </Link>
-            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase tracking-tight mb-2">
-              Mis <span className="text-blue-200">Pacientes</span>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Mis Pacientes
             </h1>
-            <p className="text-blue-100 text-lg font-medium uppercase tracking-tight">
+            <p className="text-blue-100 text-xs sm:text-sm font-normal">
               {patients.length} pacientes registrados en tu historial médico
             </p>
           </div>
@@ -149,8 +157,9 @@ export default function PatientsPage() {
               </p>
             </div>
           ) : (
-            <div className="grid gap-4">
-              {filteredPatients.map((patient, i) => {
+            <>
+              <div className="grid gap-4">
+                {paginatedPatients.map((patient, i) => {
                 const avatarColor = AVATAR_COLORS[i % AVATAR_COLORS.length];
                 return (
                   <div key={patient.id} className="bg-white/70 backdrop-blur-xl rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 p-5">
@@ -213,6 +222,14 @@ export default function PatientsPage() {
                 );
               })}
             </div>
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredPatients.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
+          </>
           )}
         </div>
       </div>

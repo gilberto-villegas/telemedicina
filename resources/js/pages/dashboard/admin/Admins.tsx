@@ -135,114 +135,114 @@ export default function AdminAdmins() {
 
     return (
         <DashboardLayout user={user}>
-            <div className="max-w-6xl mx-auto space-y-8 pb-20 uppercase font-bold">
+            <div className="max-w-6xl mx-auto space-y-8 pb-20 font-bold">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
                     <div className="flex items-center gap-4">
-                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-100 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
+                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-200/80 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
                             <ChevronLeft className="h-5 w-5 text-slate-500" />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">EQUIPO ADMINISTRATIVO</h1>
-                            <p className="text-slate-500 text-sm tracking-widest">CONTROL DE ACCESO TOTAL AL SISTEMA</p>
+                            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Equipo Administrativo</h1>
+                            <p className="text-slate-500 text-xs sm:text-sm tracking-wider uppercase">Control de acceso global al sistema</p>
                         </div>
                     </div>
                     {!isAdding && (
                         <Button 
                             onClick={() => setIsAdding(true)}
-                            className="h-14 px-8 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black shadow-xl gap-2 border-none transition-all active:scale-95"
+                            className="h-12 px-6 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-md shadow-blue-700/20 gap-2 border-none transition-all active:scale-95 cursor-pointer"
                         >
-                            <UserPlus className="w-5 h-5" /> NUEVO ADMINISTRADOR
+                            <UserPlus className="w-4 h-4" /> Nuevo Administrador
                         </Button>
                     )}
                 </div>
 
                 {isAdding ? (
-                    <Card className="rounded-[2.5rem] border-none shadow-2xl shadow-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-500">
-                        <CardHeader className="bg-slate-900 text-white p-8">
-                            <CardTitle className="text-2xl font-black">{editingAdmin ? 'EDITAR ADMINISTRADOR' : 'REGISTRAR NUEVO ADMIN'}</CardTitle>
-                            <CardDescription className="text-slate-400 font-bold tracking-widest uppercase">
-                                {editingAdmin ? 'MODIFICA LOS PRIVILEGIOS Y DATOS DE ACCESO' : 'ESTA CUENTA TENDRÁ TODOS LOS PRIVILEGIOS'}
+                    <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-md overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+                        <CardHeader className="bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 text-white p-6 sm:p-8">
+                            <CardTitle className="text-xl sm:text-2xl font-black">{editingAdmin ? 'Editar Administrador' : 'Registrar Nuevo Administrador'}</CardTitle>
+                            <CardDescription className="text-blue-100 font-medium tracking-wide">
+                                {editingAdmin ? 'Modifica los privilegios y datos de acceso' : 'Esta cuenta tendrá privilegios administrativos completos'}
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="p-8">
+                        <CardContent className="p-6 sm:p-8 bg-white">
                             <form onSubmit={handleCreateOrUpdate} className="space-y-6">
                                 <div className="grid md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">NOMBRE</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Nombre</label>
                                         <div className="relative">
-                                            <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required
                                                 type="text" 
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.first_name}
                                                 onChange={(e) => setFormData({...formData, first_name: e.target.value})}
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">APELLIDO</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Apellido</label>
                                         <div className="relative">
-                                            <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required
                                                 type="text" 
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.last_name}
                                                 onChange={(e) => setFormData({...formData, last_name: e.target.value})}
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">CORREO ELECTRÓNICO</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Correo Electrónico</label>
                                         <div className="relative">
-                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required
                                                 type="email" 
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.email}
                                                 onChange={(e) => setFormData({...formData, email: e.target.value})}
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">TELÉFONO</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Teléfono</label>
                                         <div className="relative">
-                                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required
                                                 type="tel" 
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.phone}
                                                 onChange={(e) => setFormData({...formData, phone: e.target.value})}
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">CONTRASEÑA</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Contraseña</label>
                                         <div className="relative">
-                                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required={!editingAdmin}
                                                 type="password" 
-                                                placeholder={editingAdmin ? "DEJAR EN BLANCO PARA NO CAMBIAR" : ""}
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                placeholder={editingAdmin ? "Dejar en blanco para no cambiar" : ""}
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.password}
                                                 onChange={(e) => setFormData({...formData, password: e.target.value})}
                                             />
                                         </div>
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-xs font-black text-slate-400 ml-2">CONFIRMAR CONTRASEÑA</label>
+                                        <label className="text-xs font-bold text-slate-700 uppercase tracking-wider ml-1">Confirmar Contraseña</label>
                                         <div className="relative">
-                                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
+                                            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                                             <input 
                                                 required={!editingAdmin && !!formData.password}
                                                 type="password" 
-                                                placeholder={editingAdmin ? "DEJAR EN BLANCO PARA NO CAMBIAR" : ""}
-                                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-slate-900/5 transition-all text-sm font-bold"
+                                                placeholder={editingAdmin ? "Dejar en blanco para no cambiar" : ""}
+                                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all text-sm font-medium"
                                                 value={formData.password_confirmation}
                                                 onChange={(e) => setFormData({...formData, password_confirmation: e.target.value})}
                                             />
@@ -250,37 +250,37 @@ export default function AdminAdmins() {
                                     </div>
                                 </div>
                                 <div className="flex gap-4 pt-4">
-                                    <Button type="submit" className="flex-1 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black shadow-xl shadow-blue-500/10">
-                                        {editingAdmin ? 'GUARDAR CAMBIOS' : 'GUARDAR ADMINISTRADOR'}
+                                    <Button type="submit" className="flex-1 h-12 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold shadow-md shadow-blue-700/20 cursor-pointer">
+                                        {editingAdmin ? 'Guardar Cambios' : 'Guardar Administrador'}
                                     </Button>
-                                    <Button type="button" onClick={() => { setIsAdding(false); setEditingAdmin(null); }} variant="ghost" className="px-8 h-14 rounded-2xl border border-slate-200 font-black">
-                                        CANCELAR
+                                    <Button type="button" onClick={() => { setIsAdding(false); setEditingAdmin(null); }} variant="ghost" className="px-6 h-12 rounded-xl border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 cursor-pointer">
+                                        Cancelar
                                     </Button>
                                 </div>
                             </form>
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {admins.map(adm => (
-                            <Card key={adm.id} className={`rounded-[2.5rem] border border-white/40 shadow-2xl shadow-slate-200/50 hover:shadow-2xl hover:shadow-blue-500/10 transition-all group overflow-hidden bg-white/70 backdrop-blur-xl ${adm.is_blocked ? 'opacity-60 grayscale' : ''}`}>
-                                <div className="h-2 bg-slate-900" />
-                                <CardContent className="p-8">
-                                    <div className="flex items-center justify-between mb-8">
-                                        <div className="flex items-center gap-5">
-                                            <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
-                                                <ShieldCheck className="w-10 h-10" />
+                            <Card key={adm.id} className={`rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition-all group overflow-hidden bg-white ${adm.is_blocked ? 'opacity-60 grayscale' : ''}`}>
+                                <div className="h-1.5 bg-gradient-to-r from-blue-700 to-purple-600" />
+                                <CardContent className="p-6">
+                                    <div className="flex items-center justify-between mb-6">
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
+                                                <ShieldCheck className="w-6 h-6" />
                                             </div>
                                             <div>
-                                                <div className="font-black text-slate-900 text-lg leading-tight uppercase">{adm.first_name} {adm.last_name}</div>
-                                                <div className="text-[10px] text-blue-600 font-black tracking-[0.2em] mt-1">SOPORTE ADMIN</div>
+                                                <div className="font-bold text-slate-900 text-base leading-tight">{adm.first_name} {adm.last_name}</div>
+                                                <div className="text-[10px] text-purple-600 font-bold uppercase tracking-wider mt-1">Soporte Admin</div>
                                             </div>
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex gap-1.5">
                                             <Button 
                                                 onClick={() => handleEdit(adm)}
                                                 variant="ghost" 
-                                                className="h-10 w-10 p-0 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all"
+                                                className="h-9 w-9 p-0 rounded-lg hover:bg-blue-50 hover:text-blue-700 transition-all cursor-pointer"
                                             >
                                                 <Pencil className="w-4 h-4" />
                                             </Button>
@@ -288,32 +288,32 @@ export default function AdminAdmins() {
                                                 <Button 
                                                     onClick={() => handleBlock(adm.id, !!adm.is_blocked)}
                                                     variant="ghost" 
-                                                    className={`h-10 w-10 p-0 rounded-xl transition-all ${adm.is_blocked ? 'text-amber-600 hover:bg-amber-50' : 'text-slate-400 hover:bg-rose-50 hover:text-rose-600'}`}
+                                                    className={`h-9 w-9 p-0 rounded-lg transition-all cursor-pointer ${adm.is_blocked ? 'text-amber-600 hover:bg-amber-50' : 'text-slate-400 hover:bg-rose-50 hover:text-rose-600'}`}
                                                 >
                                                     {adm.is_blocked ? <ShieldCheck className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
                                                 </Button>
                                             )}
                                         </div>
                                     </div>
-                                    <div className="space-y-4">
-                                        <div className="flex items-center gap-3 text-slate-500">
-                                            <Mail className="w-4 h-4" />
-                                            <span className="text-[10px] font-black lowercase">{adm.email}</span>
+                                    <div className="space-y-3">
+                                        <div className="flex items-center gap-2.5 text-slate-600">
+                                            <Mail className="w-4 h-4 text-slate-400" />
+                                            <span className="text-xs font-medium lowercase truncate">{adm.email}</span>
                                         </div>
-                                        <div className="flex items-center gap-3 text-slate-500">
-                                            <Phone className="w-4 h-4" />
-                                            <span className="text-[10px] font-black">{adm.phone}</span>
+                                        <div className="flex items-center gap-2.5 text-slate-600">
+                                            <Phone className="w-4 h-4 text-slate-400" />
+                                            <span className="text-xs font-medium">{adm.phone || 'Sin teléfono'}</span>
                                         </div>
                                     </div>
-                                    <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between">
-                                        <span className="text-[10px] text-emerald-500 font-black flex items-center gap-1.5">
-                                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" /> ACTIVO
+                                    <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                                        <span className="text-xs text-emerald-600 font-bold flex items-center gap-1.5">
+                                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" /> Activo
                                         </span>
                                         {adm.email !== user?.email && (
                                             <Button 
                                                 onClick={() => handleDelete(adm.id)}
                                                 variant="ghost" 
-                                                className="h-10 w-10 p-0 rounded-xl hover:bg-rose-50 hover:text-rose-600 transition-all"
+                                                className="h-9 w-9 p-0 rounded-lg hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer text-slate-400"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>

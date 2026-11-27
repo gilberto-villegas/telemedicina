@@ -6,6 +6,7 @@ import { Wallet, DollarSign, CheckCircle, Clock, Send, X, AlertCircle, ArrowLeft
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Appointment {
   id: string;
@@ -52,6 +53,15 @@ export default function DoctorWallet() {
   const [activeTab, setActiveTab] = useState<'balance' | 'history'>('balance');
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [selectedApts, setSelectedApts] = useState<string[]>([]);
+  const [balancePage, setBalancePage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const totalBalancePages = Math.ceil(appointments.length / itemsPerPage);
+  const paginatedAppointments = appointments.slice((balancePage - 1) * itemsPerPage, balancePage * itemsPerPage);
+
+  const totalHistoryPages = Math.ceil(history.length / itemsPerPage);
+  const paginatedHistory = history.slice((historyPage - 1) * itemsPerPage, historyPage * itemsPerPage);
 
   useEffect(() => {
     setUser(authService.getUser());
@@ -139,30 +149,27 @@ export default function DoctorWallet() {
         </div>
 
         {/* Header Hero */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/20 rounded-full -ml-20 -mb-20 blur-3xl" />
-          
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest">
-                <Wallet className="w-4 h-4" /> Billetera de Ganancias
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="space-y-1.5 text-center sm:text-left">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                <Wallet className="w-3.5 h-3.5" /> Billetera de Ganancias
               </div>
-              <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase tracking-tight">
-                Mis <span className="text-blue-200">Ingresos</span>
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                Mis Ingresos
               </h1>
-              <p className="text-blue-100 text-lg max-w-xl font-medium leading-relaxed uppercase tracking-tight">
+              <p className="text-blue-100 text-xs sm:text-sm font-normal max-w-lg">
                 Gestiona tus ganancias, revisa el saldo disponible y solicita retiros a tu cuenta bancaria.
               </p>
             </div>
 
             {/* Balances Card */}
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 min-w-[300px] text-center lg:text-right">
-              <p className="text-blue-100 text-xs font-bold tracking-widest uppercase mb-2">Saldo Neto a Cobrar</p>
-              <div className="text-5xl font-black text-white tracking-tighter mb-2">
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-5 py-3 text-center sm:text-right shrink-0 min-w-[200px]">
+              <p className="text-blue-100 text-[11px] font-bold tracking-wider uppercase mb-0.5">Saldo Neto a Cobrar</p>
+              <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                 ${Number(balanceUsd).toFixed(2)}
               </div>
-              <p className="text-blue-200 font-bold">~ Bs. {Number(balanceVes).toFixed(2)}</p>
+              <p className="text-blue-200 text-xs font-semibold mt-0.5">~ Bs. {Number(balanceVes).toFixed(2)}</p>
             </div>
           </div>
         </div>
@@ -230,8 +237,9 @@ export default function DoctorWallet() {
                   <p className="text-slate-500 font-medium">No tienes saldo pendiente en este momento.</p>
                </div>
             ) : (
-              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {appointments.map((apt) => (
+              <>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  {paginatedAppointments.map((apt) => (
                   <div 
                     key={apt.id} 
                     onClick={() => toggleSelect(apt.id)}
@@ -271,6 +279,14 @@ export default function DoctorWallet() {
                   </div>
                 ))}
               </div>
+              <PaginationControl
+                currentPage={balancePage}
+                totalPages={totalBalancePages}
+                totalItems={appointments.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setBalancePage}
+              />
+            </>
             )}
           </div>
         )}
@@ -350,45 +366,54 @@ export default function DoctorWallet() {
                   <p className="text-slate-500 font-medium">No has realizado retiros aún.</p>
                </div>
             ) : (
-              <div className="space-y-4">
-                {history.map((req) => (
-                  <div key={req.id} className="p-6 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                      <div className="space-y-2">
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
-                          Solicitado el {format(new Date(req.created_at), "dd MMM yyyy", { locale: es })}
-                        </p>
-                        <div className="flex items-center gap-4">
-                           <div className="text-2xl font-black text-slate-900">${parseFloat(req.net_amount_usd).toFixed(2)} USD</div>
-                           <div className="text-lg font-bold text-slate-400">~ Bs. {parseFloat(req.net_amount_ves).toFixed(2)}</div>
-                        </div>
-                        <p className="text-xs text-slate-500 font-bold uppercase">{req.appointments.length} cita(s) finalizada(s)</p>
-                      </div>
-
-                      <div className="flex flex-col items-start lg:items-end gap-3">
-                        <StatusBadge status={req.status} />
-                        
-                        {req.admin_notes && (
-                          <div className="text-sm bg-slate-50 p-3 rounded-xl border border-slate-100 max-w-sm">
-                            <span className="font-bold text-slate-700">Nota del admin:</span> {req.admin_notes}
+              <>
+                <div className="space-y-4">
+                  {paginatedHistory.map((req) => (
+                    <div key={req.id} className="p-6 bg-white rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/50">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div className="space-y-2">
+                          <p className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+                            Solicitado el {format(new Date(req.created_at), "dd MMM yyyy", { locale: es })}
+                          </p>
+                          <div className="flex items-center gap-4">
+                             <div className="text-2xl font-black text-slate-900">${parseFloat(req.net_amount_usd).toFixed(2)} USD</div>
+                             <div className="text-lg font-bold text-slate-400">~ Bs. {parseFloat(req.net_amount_ves).toFixed(2)}</div>
                           </div>
-                        )}
-                        
-                        {req.receipt_image_url && (
-                          <a 
-                            href={req.receipt_image_url} 
-                            target="_blank" 
-                            rel="noreferrer"
-                            className="text-xs font-bold text-blue-600 uppercase tracking-widest hover:underline flex items-center gap-1"
-                          >
-                            Ver Comprobante
-                          </a>
-                        )}
+                          <p className="text-xs text-slate-500 font-bold uppercase">{req.appointments.length} cita(s) finalizada(s)</p>
+                        </div>
+
+                        <div className="flex flex-col items-start lg:items-end gap-3">
+                          <StatusBadge status={req.status} />
+                          
+                          {req.admin_notes && (
+                            <div className="text-sm bg-slate-50 p-3 rounded-xl border border-slate-100 max-w-sm">
+                              <span className="font-bold text-slate-700">Nota del admin:</span> {req.admin_notes}
+                            </div>
+                          )}
+                          
+                          {req.receipt_image_url && (
+                            <a 
+                              href={req.receipt_image_url} 
+                              target="_blank" 
+                              rel="noreferrer"
+                              className="text-xs font-bold text-blue-600 uppercase tracking-widest hover:underline flex items-center gap-1"
+                            >
+                              Ver Comprobante
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+                <PaginationControl
+                  currentPage={historyPage}
+                  totalPages={totalHistoryPages}
+                  totalItems={history.length}
+                  itemsPerPage={itemsPerPage}
+                  onPageChange={setHistoryPage}
+                />
+              </>
             )}
           </div>
         )}

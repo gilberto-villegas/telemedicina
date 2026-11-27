@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { RescheduleAppointmentModal } from '@/components/appointments/RescheduleAppointmentModal';
 
 interface AppointmentData {
   id: string;
@@ -59,6 +60,8 @@ interface AppointmentData {
     created_at: string;
   } | null;
   payment?: { id: string; amount_usd: number; method: string; status: string; reference: string; } | null;
+  has_questionnaire?: boolean;
+  questionnaire_completed?: boolean;
   medical_responses?: Array<{ id: string; question: { question_text: string }; response_text: string; body_parts: string[] | null }>;
   attachments?: Array<{ id: string; file_url: string; file_name: string; file_type: string }>;
   unread_messages_count?: number;
@@ -318,6 +321,7 @@ export default function PatientAppointmentDetailPage() {
   const [appointment, setAppointment] = useState<AppointmentData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -337,8 +341,12 @@ export default function PatientAppointmentDetailPage() {
   const loadAppointment = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/appointments/${id}`);
-      setAppointment(response.data);
+      const response = await api.get(`/appointments/${id}?t=${Date.now()}`);
+      const data = response.data;
+      if (!data.has_questionnaire && ((data.medical_responses && data.medical_responses.length > 0) || (data.medicalResponses && data.medicalResponses.length > 0))) {
+        data.has_questionnaire = true;
+      }
+      setAppointment(data);
 
       if (response.data.status?.name === 'pending_payment' && response.data.payment) {
         try {
@@ -485,32 +493,43 @@ export default function PatientAppointmentDetailPage() {
               </div>
             </div>
 
-            {(record || prescription) && (
-              <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3">
+            <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3">
+              {statusName !== 'completed' && statusName !== 'cancelled' && (
                 <button
-                  onClick={printAll}
-                  className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200 active:scale-95 group"
+                  onClick={() => setIsRescheduleOpen(true)}
+                  className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl font-bold transition-all shadow-md shadow-blue-700/20 active:scale-95 group"
                 >
-                  <Printer className="h-5 w-5 transition-transform group-hover:scale-110" />
-                  <span>Historia Médica (+ Receta)</span>
+                  <Calendar className="h-4 w-4 transition-transform group-hover:scale-110" />
+                  <span>Reagendar Cita</span>
                 </button>
-                {prescription && (
+              )}
+              {(record || prescription) && (
+                <>
                   <button
-                    onClick={printPrescription}
-                    className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-bold transition-all hover:bg-emerald-700 hover:shadow-xl hover:shadow-emerald-200 active:scale-95 group"
+                    onClick={printAll}
+                    className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200 active:scale-95 group"
                   >
-                    <Download className="h-5 w-5 transition-transform group-hover:scale-110" />
-                    <span>Solo Receta Médica</span>
+                    <Printer className="h-5 w-5 transition-transform group-hover:scale-110" />
+                    <span>Historia Médica (+ Receta)</span>
                   </button>
-                )}
-              </div>
-            )}
+                  {prescription && (
+                    <button
+                      onClick={printPrescription}
+                      className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-bold transition-all hover:bg-emerald-700 hover:shadow-xl hover:shadow-emerald-200 active:scale-95 group"
+                    >
+                      <Download className="h-5 w-5 transition-transform group-hover:scale-110" />
+                      <span>Solo Receta Médica</span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 w-full min-w-0">
           {/* Main Info Column */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="w-full min-w-0 lg:col-span-2 space-y-6 lg:space-y-8">
             {/* CTA: Completar Pago */}
             {appointment.status?.name === 'pending_payment' && appointment.payment && (
               <div className="p-6 md:p-8 rounded-3xl md:rounded-[2rem] bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-2xl shadow-amber-500/20 animate-in zoom-in-95 duration-500 relative overflow-hidden group">
@@ -602,7 +621,11 @@ export default function PatientAppointmentDetailPage() {
             )}
             
             {/* CTA: Questionnaire */}
-            {appointment.status?.name !== 'pending_payment' && appointment.status?.name !== 'cancelled' && (!appointment.medical_responses || appointment.medical_responses.length === 0) && (
+            {appointment.status?.name !== 'pending_payment' && 
+             appointment.status?.name !== 'cancelled' && 
+             !appointment.has_questionnaire &&
+             (!appointment.medical_responses || appointment.medical_responses.length === 0) &&
+             (!(appointment as any).medicalResponses || (appointment as any).medicalResponses.length === 0) && (
               <div className="p-6 md:p-8 rounded-3xl md:rounded-[2rem] bg-gradient-to-br from-primary to-indigo-600 text-white shadow-2xl shadow-primary/20 animate-in zoom-in-95 duration-500 relative overflow-hidden group">
                 <div className="absolute right-[-20px] top-[-20px] opacity-10 transition-transform group-hover:scale-110 duration-700">
                   <FileText className="h-48 w-48" />
@@ -628,7 +651,21 @@ export default function PatientAppointmentDetailPage() {
             )}
 
             {/* Appointment Info */}
-            <PremiumCard title="Resumen de Consulta" icon={Calendar}>
+            <PremiumCard 
+              title="Resumen de Consulta" 
+              icon={Calendar}
+              action={
+                statusName !== 'completed' && statusName !== 'cancelled' ? (
+                  <button
+                    onClick={() => setIsRescheduleOpen(true)}
+                    className="px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs flex items-center gap-1.5 transition-colors border border-blue-100"
+                  >
+                    <Calendar className="h-3.5 w-3.5" />
+                    <span>Reagendar</span>
+                  </button>
+                ) : undefined
+              }
+            >
               <div className="grid sm:grid-cols-2 gap-10">
                 <div className="space-y-8">
                   <div>
@@ -782,12 +819,12 @@ export default function PatientAppointmentDetailPage() {
             )}
 
             {/* ========== MEDICAL QUESTIONNAIRE RESULTS ========== */}
-            {appointment.medical_responses && appointment.medical_responses.length > 0 && (
+            {((appointment.medical_responses && appointment.medical_responses.length > 0) || ((appointment as any).medicalResponses && (appointment as any).medicalResponses.length > 0)) && (
               <PremiumCard title="Información de Triage / Cuestionario" icon={FileSearch}>
                 <div className="space-y-10">
                   <div className="grid md:grid-cols-2 gap-10">
                     <div className="space-y-8">
-                      {appointment.medical_responses.map((resp) => (
+                      {(appointment.medical_responses || (appointment as any).medicalResponses).map((resp: any) => (
                         <div key={resp.id} className="space-y-2 group">
                           <h4 className="text-xs font-black text-slate-400 uppercase tracking-widest transition-colors group-hover:text-primary">
                             {resp.question?.question_text || 'Antecedente Patológico / Pregunta Médica'}
@@ -949,6 +986,21 @@ export default function PatientAppointmentDetailPage() {
           </div>
         </div>
       </div>
+
+      {appointment && appointment.doctor && (
+        <RescheduleAppointmentModal
+          isOpen={isRescheduleOpen}
+          onClose={() => setIsRescheduleOpen(false)}
+          appointmentId={appointment.id}
+          doctorId={appointment.doctor.id}
+          doctorName={`${appointment.doctor.first_name} ${appointment.doctor.last_name}`}
+          currentDate={formattedDate ? `${formattedDate} (${formattedTime} hrs)` : undefined}
+          onSuccess={(updated) => {
+            setAppointment(updated);
+            loadAppointment();
+          }}
+        />
+      )}
     </DashboardLayout>
   );
 }

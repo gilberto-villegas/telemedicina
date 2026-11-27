@@ -16,6 +16,7 @@ use App\Models\Notification;
 use App\Notifications\PaymentRegisteredDoctorNotification;
 use App\Notifications\PaymentRegisteredAdminNotification;
 use App\Notifications\PaymentRegisteredPatientNotification;
+use App\Notifications\PaymentVerifiedDoctorNotification;
 
 class PaymentController extends Controller
 {
@@ -127,15 +128,14 @@ class PaymentController extends Controller
         }
 
         // Enviar Notificaciones
-        try {
-            $patientName = $user->full_name;
+        $patientName = $user->full_name;
 
-            // 1. Al Médico
-            if ($payment->appointment && $payment->appointment->doctor) {
-                $doctor = $payment->appointment->doctor;
-                $doctor->notify(new PaymentRegisteredDoctorNotification($payment));
-                
-                // Registro manual en la tabla notifications para el Dashboard
+        // 1. Al Médico
+        if ($payment->appointment && $payment->appointment->doctor) {
+            $doctor = $payment->appointment->doctor;
+            
+            try {
+                // Registro en la tabla notifications para el Dashboard
                 Notification::create([
                     'user_id' => $doctor->id,
                     'type' => 'payment_registered',
@@ -145,27 +145,47 @@ class PaymentController extends Controller
                     'channels' => ['email', 'database'],
                     'sent_at' => now(),
                 ]);
+            } catch (\Exception $e) {
+                \Log::error('Error guardando notificación de pago para médico: ' . $e->getMessage());
             }
 
-            // 2. A los Administradores
+            try {
+                $doctor->notify(new PaymentRegisteredDoctorNotification($payment));
+            } catch (\Exception $e) {
+                \Log::warning('Error enviando email de pago al médico: ' . $e->getMessage());
+            }
+        }
+
+        // 2. A los Administradores
+        try {
             $admins = User::where('type', 'admin')->get();
             foreach ($admins as $admin) {
-                $admin->notify(new PaymentRegisteredAdminNotification($payment));
-                
-                Notification::create([
-                    'user_id' => $admin->id,
-                    'type' => 'payment_awaiting_validation',
-                    'title' => 'Validación de Pago Requerida',
-                    'message' => 'El paciente ' . $patientName . ' ha registrado un pago por $' . $payment->amount_usd . ' USD.',
-                    'data' => ['payment_id' => $payment->id],
-                    'channels' => ['email', 'database'],
-                    'sent_at' => now(),
-                ]);
-            }
+                try {
+                    Notification::create([
+                        'user_id' => $admin->id,
+                        'type' => 'payment_awaiting_validation',
+                        'title' => 'Validación de Pago Requerida',
+                        'message' => 'El paciente ' . $patientName . ' ha registrado un pago por $' . $payment->amount_usd . ' USD.',
+                        'data' => ['payment_id' => $payment->id],
+                        'channels' => ['email', 'database'],
+                        'sent_at' => now(),
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error('Error guardando notificación de pago para admin: ' . $e->getMessage());
+                }
 
-            // 3. Al Paciente
-            $user->notify(new PaymentRegisteredPatientNotification($payment));
-            
+                try {
+                    $admin->notify(new PaymentRegisteredAdminNotification($payment));
+                } catch (\Exception $e) {
+                    \Log::warning('Error enviando email de pago al admin: ' . $e->getMessage());
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error procesando notificaciones de admin: ' . $e->getMessage());
+        }
+
+        // 3. Al Paciente
+        try {
             Notification::create([
                 'user_id' => $user->id,
                 'type' => 'payment_registered',
@@ -175,9 +195,14 @@ class PaymentController extends Controller
                 'channels' => ['email', 'database'],
                 'sent_at' => now(),
             ]);
-            
         } catch (\Exception $e) {
-            \Log::error('Error enviando notificaciones de pago: ' . $e->getMessage());
+            \Log::error('Error guardando notificación de pago para paciente: ' . $e->getMessage());
+        }
+
+        try {
+            $user->notify(new PaymentRegisteredPatientNotification($payment));
+        } catch (\Exception $e) {
+            \Log::warning('Error enviando email de pago al paciente: ' . $e->getMessage());
         }
 
         return response()->json([
@@ -232,7 +257,7 @@ class PaymentController extends Controller
             return response()->json(['message' => 'Acceso denegado'], 403);
         }
 
-        $payment = Payment::with('appointment.patient')->findOrFail($id);
+        $payment = Payment::with(['appointment.patient', 'appointment.doctor'])->findOrFail($id);
 
         if ($user->isDoctor() && $payment->appointment->doctor_id !== $user->id) {
             return response()->json(['message' => 'Este pago no pertenece a sus citas'], 403);
@@ -254,9 +279,35 @@ class PaymentController extends Controller
             
             // Enviar notificación al paciente
             try {
-                $payment->appointment->patient->notify(new PaymentVerifiedNotification($payment->appointment->load('status')));
+                if ($payment->appointment && $payment->appointment->patient) {
+                    $payment->appointment->patient->notify(new PaymentVerifiedNotification($payment->appointment->load('status')));
+                }
             } catch (\Exception $e) {
-                \Log::warning('Error enviando notificación de pago: ' . $e->getMessage());
+                \Log::warning('Error enviando notificación de pago al paciente: ' . $e->getMessage());
+            }
+
+            // Enviar correo y notificación al Doctor
+            try {
+                if ($payment->appointment && $payment->appointment->doctor) {
+                    $doctor = $payment->appointment->doctor;
+
+                    Notification::create([
+                        'user_id' => $doctor->id,
+                        'type' => 'payment_verified',
+                        'title' => 'Pago Validado y Cita Confirmada',
+                        'message' => 'El pago para tu cita con ' . ($payment->appointment->patient ? $payment->appointment->patient->full_name : 'el paciente') . ' ha sido validado exitosamente.',
+                        'data' => [
+                            'payment_id' => $payment->id,
+                            'appointment_id' => $payment->appointment->id,
+                        ],
+                        'channels' => ['email', 'database'],
+                        'sent_at' => now(),
+                    ]);
+
+                    $doctor->notify(new PaymentVerifiedDoctorNotification($payment->appointment));
+                }
+            } catch (\Exception $e) {
+                \Log::warning('Error enviando notificación/correo de pago al médico: ' . $e->getMessage());
             }
         } else {
             $payment->update([

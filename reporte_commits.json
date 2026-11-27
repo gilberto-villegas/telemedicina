@@ -1,0 +1,150 @@
+{
+  "integrantes_equipo": [
+    "Gabriela Marambio",
+    "Gilberto José Villegas Fernández"
+  ],
+  "tareas": [
+    {
+      "titulo": "fase 1 y 2, modificar controladores y modelos para la implementacion de rutas y vistas",
+      "descripcion": "Modificación de controladores y modelos base para soportar la arquitectura de rutas, sincronización de permisos, vistas del panel y citas físicas y remotas.",
+      "alcance": "citas, datareros, politicas, notificaciones, usuarios",
+      "criterio_aceptacion": "Los controladores y modelos resuelven correctamente las consultas y relaciones en base de datos sin errores de dependencias o métodos indefinidos.",
+      "tipo": "PERF",
+      "prioridad": "ALTA",
+      "apex_estimado": 8,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-14",
+      "checklist": [
+        "Modificar controladores AppointmentController, PolicyAppointmentController y DatarerController",
+        "Actualizar modelos Appointment, Account, AutonomousInspection y User con relaciones requeridas",
+        "Registrar servicios FcmService y AutonomousInspectionSmsService"
+      ]
+    },
+    {
+      "titulo": "feat(panel): agregar accesos rápidos del dashboard y reestructurar sidebar",
+      "descripcion": "Implementación del servicio de accesos directos para el dashboard y reestructuración completa de la barra lateral para optimizar la navegación según el rol del usuario.",
+      "alcance": "panel, dashboard, sidebar, usuarios",
+      "criterio_aceptacion": "El dashboard muestra los accesos rápidos permitidos para el rol logueado y el sidebar colapsa y redirige correctamente sin excepciones de render.",
+      "tipo": "PERF",
+      "prioridad": "MEDIA",
+      "apex_estimado": 5,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-16",
+      "checklist": [
+        "Crear servicio DashboardQuickAccessService para generación dinámica de accesos",
+        "Reestructurar vistas del sidebar datar-sidebar.blade.php y sidebar-menu.blade.php",
+        "Añadir estilos legacy y submenús de panel de control"
+      ]
+    },
+    {
+      "titulo": "fix: portar ítems 1,4-11 al estilo legacy AdminLTE",
+      "descripcion": "Portabilidad y homologación completa de 10 módulos críticos al estilo visual AdminLTE (Dashboard, Notificaciones, Inspección Autónoma, Importación, Flotillas, Verificaciones, CleanFiles y descarga ZIP de pagos).",
+      "alcance": "panel, dashboard, notificaciones, policies, verificaciones, cleanfiles, pagos",
+      "criterio_aceptacion": "Las 25 rutas del panel renderizan exitosamente con código HTTP 200 sin errores Blade ni excepciones de permisos en scripts/test-render-views.php.",
+      "tipo": "PERF",
+      "prioridad": "ALTA",
+      "apex_estimado": 13,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-16",
+      "checklist": [
+        "Portar DashboardController y vistas de welcome y charts",
+        "Reconstruir vistas AdminLTE para autonomous-inspection y automated-verifications",
+        "Implementar CleanFilesController con 24 rutas de depuración de registros",
+        "Corregir permisos y exportZip en PaymentReportController",
+        "Validar renderizado de 25 rutas con test-render-views.php sin errores"
+      ]
+    },
+    {
+      "titulo": "fix: corregir ruta de descarga de layout en importacion de polizas",
+      "descripcion": "Corrección de la ruta y enlace de descarga del archivo Excel de layout en la interfaz de importación de pólizas para evitar errores 404.",
+      "alcance": "policies, importacion",
+      "criterio_aceptacion": "El botón de descarga en la vista de importación de pólizas entrega correctamente el archivo plantilla layout_datar.xlsx.",
+      "tipo": "PERF",
+      "prioridad": "MEDIA",
+      "apex_estimado": 2,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-19",
+      "checklist": [
+        "Actualizar ruta de descarga en resources/views/policies/imports/index.blade.php",
+        "Verificar respuesta HTTP 200 y headers correctos al solicitar la descarga"
+      ]
+    },
+    {
+      "titulo": "feat: agregar ruta y metodo de descarga de formato de inspeccion",
+      "descripcion": "Habilitación de endpoint y lógica controladora para descargar el formato oficial de inspección vehicular en el panel.",
+      "alcance": "inspections, reportes",
+      "criterio_aceptacion": "La ruta configurada descarga el formato de inspección adecuado con permisos validados de usuario autenticado.",
+      "tipo": "PERF",
+      "prioridad": "MEDIA",
+      "apex_estimado": 3,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-19",
+      "checklist": [
+        "Implementar método de descarga en InspectionController.php",
+        "Registrar ruta en routes/panel.php con middleware de autenticación",
+        "Comprobar descarga correcta del formato de inspección"
+      ]
+    },
+    {
+      "titulo": "fix: actualizar llamadas a twilio video v1 y manejo de error 404 en grabaciones remotas",
+      "descripcion": "Actualización de las llamadas de la API de Twilio Video a v1 y captura controlada del error 404 cuando las grabaciones remotas no existen o ya expiraron.",
+      "alcance": "citas, twilio, verificaciones",
+      "criterio_aceptacion": "La consulta de citas remotas no genera error 500 si la grabación en Twilio no está disponible, manejando el 404 de forma limpia.",
+      "tipo": "PERF",
+      "prioridad": "ALTA",
+      "apex_estimado": 5,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-19",
+      "checklist": [
+        "Actualizar llamadas del helper RemoteInspection a Twilio Video v1",
+        "Añadir bloque try-catch y manejo de 404 en VerificationRemoteController.php",
+        "Validar que la vista de detalle de cita remota cargue correctamente sin grabaciones"
+      ]
+    },
+    {
+      "titulo": "fix: empaquetado de citas remotas con pdf y registro de excepciones",
+      "descripcion": "Desarrollo de la clase AppointmentRemoteDownloadable para empaquetado y compresión ZIP de citas remotas con evidencias y reporte PDF generado.",
+      "alcance": "citas, reportes, descargas",
+      "criterio_aceptacion": "El proceso de compresión genera el ZIP con el PDF y las imágenes sin agotar memoria ni tiempo de ejecución, registrando excepciones si ocurren fallos individuales.",
+      "tipo": "PERF",
+      "prioridad": "ALTA",
+      "apex_estimado": 8,
+      "responsable": "Gilberto José Villegas Fernández",
+      "colaboradores": [
+        "Gabriela Marambio",
+        "Gilberto José Villegas Fernández"
+      ],
+      "fecha_vencimiento": "2026-10-19",
+      "checklist": [
+        "Crear clase AppointmentRemoteDownloadable para compresión y renderizado PDF",
+        "Ajustar AppointmentController para delegar el empaquetado de citas remotas",
+        "Actualizar plantilla print_remote.blade.php y layout skeleton-pdf.blade.php",
+        "Verificar generación y descarga del ZIP con evidencias fotográficas y PDF"
+      ]
+    }
+  ]
+}

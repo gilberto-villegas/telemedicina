@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { QRCodeSVG } from 'qrcode.react';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Prescription {
   id: string;
@@ -30,6 +31,11 @@ export default function PrescriptionsPage() {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
   const [qrModal, setQrModal] = useState<Prescription | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const totalPages = Math.ceil(prescriptions.length / itemsPerPage);
+  const paginatedPrescriptions = prescriptions.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -85,8 +91,9 @@ export default function PrescriptionsPage() {
             <p className="text-sm text-gray-500 mt-1">Las recetas aparecerán aquí luego de tus consultas</p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {prescriptions.map((rx) => {
+          <>
+            <div className="space-y-4">
+              {paginatedPrescriptions.map((rx) => {
               const statusCfg = STATUS_MAP[rx.status] || STATUS_MAP.pending;
               const doctor = rx.appointment?.doctor;
               return (
@@ -147,18 +154,29 @@ export default function PrescriptionsPage() {
 
                     {/* QR row */}
                     <div className="flex items-center gap-4 mt-4 pt-4 border-t border-gray-100">
-                      <div className="bg-white p-2 rounded-xl border border-gray-200">
-                        <QRCodeSVG value={rx.qr_code} size={72} />
+                      <div className="bg-white p-2 rounded-xl border border-gray-200 shrink-0">
+                        {(() => {
+                          try {
+                            const qrValue = rx.qr_code || `${window.location.origin}/prescriptions/${rx.id}/verify`;
+                            return <QRCodeSVG value={qrValue} size={72} />;
+                          } catch (e) {
+                            return (
+                              <div className="w-[72px] h-[72px] flex items-center justify-center bg-gray-100 rounded text-[10px] text-gray-500 text-center p-1">
+                                Error QR
+                              </div>
+                            );
+                          }
+                        })()}
                       </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-gray-700 mb-2">Código QR para farmacia</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-gray-700 mb-2 truncate">Código QR para farmacia</p>
                         <div className="flex gap-2">
                           <button
                             onClick={() => setQrModal(rx)}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-all"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100 transition-all cursor-pointer"
                           >
-                            <QrCode className="h-3.5 w-3.5" />
-                            Ver QR Completo
+                            <QrCode className="h-3.5 w-3.5 shrink-0" />
+                            <span>Ver QR Completo</span>
                           </button>
                         </div>
                       </div>
@@ -168,6 +186,14 @@ export default function PrescriptionsPage() {
               );
             })}
           </div>
+          <PaginationControl
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={prescriptions.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+          />
+        </>
         )}
       </div>
 
@@ -177,15 +203,26 @@ export default function PrescriptionsPage() {
           <div className="bg-white rounded-3xl p-8 max-w-sm w-full shadow-2xl">
             <div className="flex items-center justify-between mb-6">
               <h3 className="font-bold text-gray-900 text-lg">Código QR de Receta</h3>
-              <button onClick={() => setQrModal(null)} className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-all">
+              <button onClick={() => setQrModal(null)} className="p-2 rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-all cursor-pointer">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="flex justify-center bg-gray-50 rounded-2xl p-6 mb-4">
-              <QRCodeSVG value={qrModal.qr_code} size={220} />
+              {(() => {
+                try {
+                  const modalQrValue = qrModal.qr_code || `${window.location.origin}/prescriptions/${qrModal.id}/verify`;
+                  return <QRCodeSVG value={modalQrValue} size={220} />;
+                } catch (e) {
+                  return (
+                    <div className="w-[220px] h-[220px] flex items-center justify-center bg-red-50 text-red-600 rounded-xl text-xs text-center p-4">
+                      Error al generar el código QR. Intente nuevamente.
+                    </div>
+                  );
+                }
+              })()}
             </div>
             <p className="text-sm text-gray-500 text-center">Muestra este código en la farmacia para dispensar tus medicamentos</p>
-            <button onClick={() => setQrModal(null)} className="mt-4 w-full py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition-all">
+            <button onClick={() => setQrModal(null)} className="mt-4 w-full py-2.5 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition-all cursor-pointer">
               Cerrar
             </button>
           </div>

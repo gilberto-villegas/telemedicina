@@ -221,60 +221,61 @@ export default function AdminSettings() {
     <DashboardLayout user={user}>
       <div className="max-w-6xl mx-auto space-y-12 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-700">
         
-        {/* Modern Header Section (Doctor Style Sync) */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20">
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/20 rounded-full -ml-20 -mb-20 blur-3xl" />
-
-            <div className="flex flex-col lg:flex-row items-center gap-10 relative z-10">
-                <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-                    <div className="w-40 h-40 rounded-[2.5rem] p-1.5 bg-white/20 hover:bg-white/40 transition-all duration-500 backdrop-blur-md border border-white/30">
-                        <div className="w-full h-full rounded-[2.2rem] bg-white flex items-center justify-center overflow-hidden relative">
-                            {formData.avatar_url ? (
-                                <img src={formData.avatar_url} alt="Profile" className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-700" />
-                            ) : (
-                                <span className="text-5xl font-black text-blue-700">
-                                    {formData.first_name?.[0]}{formData.last_name?.[0]}
-                                </span>
-                            )}
-                            {uploading && (
-                                <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center">
-                                    <Loader2 className="h-10 w-10 text-white animate-spin" />
+        {/* Header Section */}
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-5 relative z-10">
+                <div className="flex items-center gap-4 w-full sm:w-auto">
+                    <div className="relative group cursor-pointer shrink-0" onClick={handleAvatarClick}>
+                        <div className="w-16 h-16 rounded-2xl p-0.5 bg-white/20 hover:bg-white/30 transition-all duration-300 backdrop-blur-md border border-white/30">
+                            <div className="w-full h-full rounded-[0.9rem] bg-white flex items-center justify-center overflow-hidden relative">
+                                {formData.avatar_url ? (
+                                    <img src={formData.avatar_url} alt="Profile" className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500" />
+                                ) : (
+                                    <span className="text-xl font-black text-blue-700">
+                                        {formData.first_name?.[0]}{formData.last_name?.[0]}
+                                    </span>
+                                )}
+                                {uploading && (
+                                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center">
+                                        <Loader2 className="h-6 w-6 text-white animate-spin" />
+                                    </div>
+                                )}
+                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                    <Camera className="h-6 w-6 text-white" />
                                 </div>
-                            )}
-                            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <Camera className="h-10 w-10 text-white" />
                             </div>
                         </div>
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center text-blue-700 border border-slate-100 group-hover:scale-110 transition-transform">
+                            <Sparkles className="w-3.5 h-3.5 text-blue-700" />
+                        </div>
                     </div>
-                    <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-white rounded-2xl shadow-xl flex items-center justify-center text-slate-900 border-2 border-slate-50 group-hover:scale-110 transition-transform">
-                        <Sparkles className="w-6 h-6 text-blue-500" />
+
+                    <div>
+                        <Link to="/dashboard/admin" className="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white transition-colors mb-1">
+                            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                            <span>Panel Administrativo</span>
+                        </Link>
+                        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                            {formData.first_name} {formData.last_name}
+                        </h1>
+                        <p className="text-blue-100/90 text-xs sm:text-sm font-normal">
+                            Mi Configuración Administrativa
+                        </p>
                     </div>
                 </div>
 
-                <div className="flex-1 text-center lg:text-left">
-                    <Link to="/dashboard/admin" className="group inline-flex items-center gap-2 text-white/50 hover:text-white transition-colors mb-4">
-                        <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                        <span className="text-[10px] font-black tracking-[0.3em] uppercase">Panel Administrativo</span>
-                    </Link>
-                    <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase mb-2">
-                        {formData.first_name} {formData.last_name}
-                    </h1>
-                    <p className="text-blue-100 text-lg font-medium leading-relaxed uppercase tracking-tight">
-                        MI CONFIGURACIÓN ADMINISTRATIVA
-                    </p>
+                <div className="w-full sm:w-auto flex justify-end shrink-0">
+                    <Button 
+                        onClick={(e) => handleSubmit(e)}
+                        disabled={saving}
+                        className={`w-full sm:w-auto h-10 px-5 rounded-xl text-xs font-bold tracking-wider transition-all shadow-sm ${
+                            saved ? 'bg-emerald-500 text-white' : 'bg-white text-blue-700 hover:bg-blue-50'
+                        }`}
+                    >
+                        {saved ? <CheckCircle className="w-4 h-4 mr-2" /> : saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                        {saved ? 'GUARDADO' : saving ? 'GUARDANDO...' : 'ACTUALIZAR PERFIL'}
+                    </Button>
                 </div>
-
-                <Button 
-                    onClick={(e) => handleSubmit(e)}
-                    disabled={saving}
-                    className={`h-16 px-10 rounded-2xl text-sm font-black tracking-widest transition-all active:scale-95 shadow-2xl border-none ${
-                        saved ? 'bg-emerald-500 text-white' : 'bg-white text-blue-700 hover:bg-blue-50'
-                    }`}
-                >
-                    {saved ? <CheckCircle className="w-6 h-6 mr-3" /> : saving ? <Loader2 className="w-6 h-6 mr-3 animate-spin" /> : <Save className="w-6 h-6 mr-3" />}
-                    {saved ? 'DATOS GUARDADOS' : saving ? 'GUARDANDO...' : 'ACTUALIZAR PERFIL'}
-                </Button>
             </div>
         </div>
 

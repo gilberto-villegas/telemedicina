@@ -78,19 +78,16 @@ export default function AdminDashboard() {
         );
     }
 
-    const StatCard = ({ title, value, icon: Icon, color }: { title: string, value: any, icon: any, color: string }) => (
-        <Card className="overflow-hidden border border-white/20 shadow-2xl hover:shadow-blue-500/10 transition-all duration-500 group bg-white/80 backdrop-blur-xl">
-            <CardContent className="p-0">
-                <div className={`p-6 bg-gradient-to-br ${color} relative overflow-hidden opacity-90 group-hover:opacity-100 transition-opacity`}>
-                    <div className="absolute top-0 right-0 -mr-4 -mt-4 w-24 h-24 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500" />
-                    <div className="flex items-center justify-between relative z-10">
-                        <div>
-                            <p className="text-white/80 text-[10px] font-black uppercase tracking-[0.2em]">{title}</p>
-                            <h3 className="text-3xl font-black text-white mt-1">{value}</h3>
-                        </div>
-                        <div className="p-3 bg-white/20 backdrop-blur-md rounded-2xl group-hover:rotate-12 transition-transform shadow-lg border border-white/30">
-                            <Icon className="h-6 w-6 text-white" />
-                        </div>
+    const StatCard = ({ title, value, icon: Icon, badgeColor, iconColor }: { title: string, value: any, icon: any, badgeColor: string, iconColor: string }) => (
+        <Card className="bg-white border border-slate-200/80 rounded-2xl shadow-xs hover:shadow-md transition-all duration-300">
+            <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">{title}</p>
+                        <h3 className="text-3xl font-black text-slate-900 mt-2">{value}</h3>
+                    </div>
+                    <div className={`p-3.5 rounded-2xl ${badgeColor} ${iconColor} shadow-xs`}>
+                        <Icon className="h-6 w-6" />
                     </div>
                 </div>
             </CardContent>
@@ -99,36 +96,33 @@ export default function AdminDashboard() {
 
     const AdminAction = ({ to, icon: Icon, label, color, sub }: { to: string, icon: any, label: string, color: string, sub: string }) => (
         <Link to={to} className="block group">
-            <div className="flex items-center gap-5 p-5 rounded-[2.5rem] border border-white/40 bg-white/70 backdrop-blur-xl hover:bg-white/90 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-1 transition-all duration-500">
-                <div className={`h-14 w-14 rounded-2xl ${color} flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform`}>
-                    <Icon className="h-7 w-7" />
+            <div className="flex items-center gap-4 p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-slate-50 hover:border-blue-300 hover:shadow-md transition-all duration-300">
+                <div className={`h-12 w-12 rounded-xl ${color} flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform shrink-0`}>
+                    <Icon className="h-6 w-6" />
                 </div>
-                <div className="flex-1">
-                    <p className="font-black text-slate-800 group-hover:text-blue-600 transition-colors uppercase tracking-tighter text-sm">{label}</p>
-                    <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tight">{sub}</p>
+                <div className="flex-1 min-w-0">
+                    <p className="font-bold text-slate-800 group-hover:text-blue-700 transition-colors uppercase tracking-tight text-sm truncate">{label}</p>
+                    <p className="text-xs text-slate-500 font-medium truncate">{sub}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-blue-500 group-hover:translate-x-1 transition-all" />
+                <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-blue-700 group-hover:translate-x-1 transition-all shrink-0" />
             </div>
         </Link>
     );
 
     return (
         <DashboardLayout user={user}>
-            <div className="max-w-7xl mx-auto space-y-6 md:space-y-10 pb-12 uppercase relative z-10">
-                {/* Header Section (Doctor Style Sync) */}
-                <div className="relative overflow-hidden rounded-3xl md:rounded-[3rem] p-6 md:p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20">
-                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/20 rounded-full -ml-20 -mb-20 blur-3xl" />
-                    
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                        <div className="space-y-4">
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-xs font-bold uppercase tracking-widest">
+            <div className="w-full space-y-6 md:space-y-8 pb-12">
+                {/* Header Section */}
+                <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
+                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div className="space-y-1.5">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold tracking-wide">
                                 Panel de Control Administrativo
                             </div>
-                            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase">
-                                BIENVENIDO, <br/> ADMINISTRADOR
+                            <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight tracking-wide">
+                                Bienvenido, Administrador
                             </h1>
-                            <p className="text-blue-100 text-lg md:text-xl max-w-xl font-medium leading-relaxed uppercase tracking-tight">
+                            <p className="text-blue-100 text-xs sm:text-sm max-w-xl font-normal">
                                 Supervisión y gestión global del sistema de VilSalud.
                             </p>
                         </div>
@@ -137,66 +131,70 @@ export default function AdminDashboard() {
                         <div className="flex-shrink-0">
                             <Button 
                                 onClick={copyRegistrationLink}
-                                className={`w-full md:w-auto h-14 px-8 rounded-2xl font-black text-[10px] md:text-xs tracking-widest transition-all uppercase shadow-2xl ${
+                                className={`w-full md:w-auto h-10 px-4 rounded-xl font-bold text-xs tracking-wide transition-all shadow-sm ${
                                     copied 
                                     ? 'bg-emerald-500 hover:bg-emerald-600 text-white' 
                                     : 'bg-white text-blue-700 hover:bg-blue-50'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
-                                    {copied ? <ShieldCheck className="h-5 w-5" /> : <UserPlus className="h-5 w-5" />}
-                                    {copied ? '¡ENLACE COPIADO!' : 'COPIAR REGISTRO MÉDICO'}
+                                    {copied ? <ShieldCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+                                    {copied ? '¡Enlace Copiado!' : 'Copiar Registro Médico'}
                                 </div>
                             </Button>
                         </div>
                     </div>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+                {/* Stats Grid - 2 cols on mobile, 4 cols on desktop */}
+                <div className="grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-4">
                     <StatCard 
                         title="Médicos" 
                         value={stats?.total_doctors || 0} 
                         icon={Stethoscope} 
-                        color="from-blue-600 to-blue-500"
+                        badgeColor="bg-blue-50"
+                        iconColor="text-blue-700"
                     />
                     <StatCard 
                         title="Pacientes" 
                         value={stats?.total_patients || 0} 
                         icon={Users} 
-                        color="from-emerald-600 to-emerald-500"
+                        badgeColor="bg-purple-50"
+                        iconColor="text-purple-600"
                     />
                     <StatCard 
                         title="Pendientes" 
                         value={stats?.pending_doctors || 0} 
                         icon={AlertCircle} 
-                        color="from-amber-600 to-amber-500"
+                        badgeColor="bg-amber-50"
+                        iconColor="text-amber-600"
                     />
                     <StatCard 
                         title="Especialidades" 
                         value={stats?.total_specialties || 0} 
                         icon={BookOpen} 
-                        color="from-indigo-600 to-indigo-500"
+                        badgeColor="bg-indigo-50"
+                        iconColor="text-indigo-600"
                     />
                 </div>
 
-                <div className="grid gap-8 lg:grid-cols-3">
-                    <div className="lg:col-span-2 space-y-6">
-                        <h2 className="text-2xl font-black text-slate-800 px-2 tracking-tighter">GESTIÓN DEL SISTEMA</h2>
-                        <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid gap-6 lg:grid-cols-3">
+                    <div className="lg:col-span-2 space-y-4">
+                        <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight">Gestión del Sistema</h2>
+                        <div className="grid sm:grid-cols-2 gap-4">
                             <AdminAction 
                                 to="/dashboard/admin/doctors"
                                 icon={Stethoscope}
                                 label="Gestionar Médicos"
                                 sub="Verificar, bloquear o editar"
-                                color="bg-blue-600"
+                                color="bg-blue-700"
                             />
                             <AdminAction 
                                 to="/dashboard/admin/patients"
                                 icon={Users}
                                 label="Gestionar Pacientes"
                                 sub="Control de acceso y perfiles"
-                                color="bg-emerald-600"
+                                color="bg-purple-600"
                             />
                             <AdminAction 
                                 to="/dashboard/admin/specialties"
@@ -210,21 +208,21 @@ export default function AdminDashboard() {
                                 icon={ShieldCheck}
                                 label="Administradores"
                                 sub="Gestionar equipo administrativo"
-                                color="bg-slate-900"
+                                color="bg-blue-800"
                             />
-                             <AdminAction 
-                                 to="/dashboard/admin/banks"
-                                 icon={Building2}
-                                 label="Bancos"
-                                 sub="Gestión de entidades bancarias"
-                                 color="bg-orange-600"
-                             />
+                            <AdminAction 
+                                to="/dashboard/admin/banks"
+                                icon={Building2}
+                                label="Bancos"
+                                sub="Gestión de entidades bancarias"
+                                color="bg-sky-600"
+                            />
                             <AdminAction 
                                 to="/dashboard/admin/payments"
                                 icon={CreditCard}
                                 label="Validar Pagos"
                                 sub="Verificar transacciones del sistema"
-                                color="bg-amber-600"
+                                color="bg-emerald-600"
                             />
                             <AdminAction 
                                 to="/dashboard/admin/wallet-requests"
@@ -238,51 +236,55 @@ export default function AdminDashboard() {
                                 icon={Settings}
                                 label="Mi Configuración"
                                 sub="Perfil y datos de pago"
-                                color="bg-indigo-500"
+                                color="bg-purple-700"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-6">
-                        <h2 className="text-xl md:text-2xl font-black text-slate-800 px-6 tracking-tighter uppercase">ACCESO RÁPIDO</h2>
-                        <Card className="rounded-3xl md:rounded-[3rem] border border-white/40 shadow-2xl shadow-slate-200 bg-white/70 backdrop-blur-xl overflow-hidden p-6 md:p-10 text-center space-y-8 group hover:bg-white/90 transition-all duration-500">
-                            <div className="h-24 w-24 bg-blue-600 rounded-[2rem] flex items-center justify-center mx-auto shadow-2xl shadow-blue-500/20 group-hover:scale-110 transition-transform">
-                                <UserPlus className="h-10 w-10 text-white" />
-                            </div>
-                            <div className="space-y-3">
-                                <p className="font-black text-slate-900 text-xl tracking-tighter uppercase leading-none">NUEVO <br/> ADMINISTRADOR</p>
-                                <p className="text-slate-500 text-[10px] font-black leading-relaxed px-4 uppercase tracking-widest">
-                                    CONCEDE PRIVILEGIOS TOTALES AL EQUIPO.
-                                </p>
-                            </div>
-                            <Link to="/dashboard/admin/admins">
-                                <Button className="w-full h-16 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs tracking-widest shadow-2xl transition-all uppercase">
-                                    CREAR CUENTA
-                                </Button>
-                            </Link>
-                        </Card>
+                        <div className="space-y-4">
+                            <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight">Acceso Rápido</h2>
+                            <Card className="rounded-2xl border border-slate-200/80 shadow-xs bg-white p-6 text-center space-y-6">
+                                <div className="h-16 w-16 bg-gradient-to-tr from-blue-700 to-purple-600 rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-blue-700/20 text-white">
+                                    <UserPlus className="h-8 w-8" />
+                                </div>
+                                <div className="space-y-1">
+                                    <p className="font-black text-slate-900 text-lg tracking-tight uppercase">NUEVO ADMINISTRADOR</p>
+                                    <p className="text-slate-500 text-xs font-medium">
+                                        Concede privilegios de gestión al equipo administrativo.
+                                    </p>
+                                </div>
+                                <Link to="/dashboard/admin/admins" className="block">
+                                    <Button className="w-full h-12 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs tracking-wider shadow-md shadow-blue-700/20 transition-all uppercase">
+                                        CREAR CUENTA
+                                    </Button>
+                                </Link>
+                            </Card>
+                        </div>
 
                         {/* Recent Activity Mini Widget */}
-                        <h2 className="text-xl font-black text-slate-800 px-6 tracking-tighter mt-12 uppercase">ACTIVIDAD RECIENTE</h2>
-                        <Card className="rounded-3xl md:rounded-[3rem] border border-white/40 shadow-2xl shadow-slate-100 bg-white/70 backdrop-blur-xl overflow-hidden p-6 md:p-8 hover:bg-white/90 transition-all duration-500">
-                            <div className="space-y-5">
-                                {[
-                                    { text: "NUEVA ESPECIALIDAD: NEUROLOGÍA", time: "HACE 5 MIN", icon: Activity, color: "text-blue-500" },
-                                    { text: "MÉDICO VALIDADO: DR. GARCÍA", time: "HACE 12 MIN", icon: Clock, color: "text-emerald-500" },
-                                    { text: "SISTEMA ACTUALIZADO", time: "HACE 1 HORA", icon: ShieldCheck, color: "text-purple-500" }
-                                ].map((item, i) => (
-                                    <div key={i} className="flex items-center gap-4 p-4 rounded-2xl hover:bg-white transition-all">
-                                        <div className={`p-3 rounded-xl bg-slate-100 ${item.color} shadow-sm`}>
-                                            <item.icon className="w-4 h-4" />
+                        <div className="space-y-4">
+                            <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight uppercase">ACTIVIDAD RECIENTE</h2>
+                            <Card className="rounded-2xl border border-slate-200/80 shadow-xs bg-white p-5">
+                                <div className="space-y-3">
+                                    {[
+                                        { text: "NUEVA ESPECIALIDAD: NEUROLOGÍA", time: "Hace 5 min", icon: Activity, color: "text-blue-700", bg: "bg-blue-50" },
+                                        { text: "MÉDICO VALIDADO: DR. GARCÍA", time: "Hace 12 min", icon: Clock, color: "text-purple-600", bg: "bg-purple-50" },
+                                        { text: "SISTEMA ACTUALIZADO", time: "Hace 1 hora", icon: ShieldCheck, color: "text-indigo-600", bg: "bg-indigo-50" }
+                                    ].map((item, i) => (
+                                        <div key={i} className="flex items-center gap-3.5 p-2.5 rounded-xl hover:bg-slate-50 transition-all">
+                                            <div className={`p-2.5 rounded-xl ${item.bg} ${item.color} shrink-0`}>
+                                                <item.icon className="w-4 h-4" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-xs font-bold text-slate-800 uppercase tracking-tight truncate">{item.text}</p>
+                                                <p className="text-[11px] text-slate-400 font-medium mt-0.5">{item.time}</p>
+                                            </div>
                                         </div>
-                                        <div className="flex-1">
-                                            <p className="text-[10px] font-black text-slate-800 uppercase tracking-tighter leading-tight">{item.text}</p>
-                                            <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-1">{item.time}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </Card>
+                                    ))}
+                                </div>
+                            </Card>
+                        </div>
                     </div>
                 </div>
             </div>

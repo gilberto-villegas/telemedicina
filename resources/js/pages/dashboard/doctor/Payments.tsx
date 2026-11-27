@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { Check, X, Clock, Calendar, DollarSign, TrendingUp, CheckCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Payment {
   id: string;
@@ -46,6 +47,8 @@ export default function DoctorPayments() {
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<User | null>(null);
+  const [historyPage, setHistoryPage] = useState(1);
+  const itemsPerPage = 20;
 
   useEffect(() => {
     const currentUser = authService.getUser();
@@ -77,6 +80,8 @@ export default function DoctorPayments() {
 
   const pending = payments.filter(p => p.status.name === 'payment_processing');
   const history = payments.filter(p => p.status.name !== 'payment_processing');
+  const totalHistoryPages = Math.ceil(history.length / itemsPerPage);
+  const paginatedHistory = history.slice((historyPage - 1) * itemsPerPage, historyPage * itemsPerPage);
   const totalRevenue = payments
     .filter(p => p.status.name === 'payment_completed')
     .reduce((s, p) => s + parseFloat(p.amount_usd || '0'), 0);
@@ -84,19 +89,16 @@ export default function DoctorPayments() {
   return (
     <DashboardLayout user={user}>
       <div className="max-w-5xl mx-auto space-y-8">
-        {/* Premium Header Banner */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20 mb-10">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/20 rounded-full -ml-20 -mb-20 blur-3xl" />
-          
-          <div className="relative z-10 space-y-4">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest">
+        {/* Header Banner */}
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm mb-6">
+          <div className="relative z-10 space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
               Gestión de Transacciones
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase tracking-tight">
-              Validación de <br/> <span className="text-blue-200">Pagos</span>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Validación de Pagos
             </h1>
-            <p className="text-blue-100 text-lg max-w-xl font-medium leading-relaxed uppercase tracking-tight">
+            <p className="text-blue-100 text-xs sm:text-sm font-normal max-w-xl">
               Revisa y aprueba los pagos registrados por tus pacientes para habilitar sus consultas.
             </p>
           </div>
@@ -219,7 +221,7 @@ export default function DoctorPayments() {
                 <tbody>
                   {history.length === 0 ? (
                     <tr><td colSpan={5} className="px-8 py-20 text-center text-slate-400 font-bold bg-white/70 backdrop-blur-xl rounded-[2rem]">Sin registros en el historial</td></tr>
-                  ) : history.map((payment) => (
+                  ) : paginatedHistory.map((payment) => (
                     <tr key={payment.id} className="group transition-all hover:scale-[1.01] hover:shadow-lg shadow-black/5">
                       <td className="px-8 py-5 text-gray-600 font-medium first:rounded-l-[2rem] bg-white/70 backdrop-blur-xl border-y border-l border-white/40">{format(new Date(payment.created_at), 'dd/MM/yyyy')}</td>
                       <td className="px-8 py-5 font-black text-slate-900 bg-white/70 backdrop-blur-xl border-y border-white/40">{payment.user.first_name} {payment.user.last_name}</td>
@@ -231,6 +233,13 @@ export default function DoctorPayments() {
                 </tbody>
               </table>
             </div>
+            <PaginationControl
+              currentPage={historyPage}
+              totalPages={totalHistoryPages}
+              totalItems={history.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setHistoryPage}
+            />
           </div>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
   FileSearch, DownloadCloud, Download
 } from 'lucide-react';
 import { BodyMap } from '@/components/medical/BodyMap';
+import { RescheduleAppointmentModal } from '@/components/appointments/RescheduleAppointmentModal';
 
 interface AppointmentData {
   id: string;
@@ -321,6 +322,7 @@ export default function DoctorAppointmentDetailPage() {
   const [appointment, setAppointment] = useState<AppointmentData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isRescheduleOpen, setIsRescheduleOpen] = useState(false);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -473,6 +475,15 @@ export default function DoctorAppointmentDetailPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {statusName !== 'completed' && statusName !== 'cancelled' && (
+                <button
+                  onClick={() => setIsRescheduleOpen(true)}
+                  className="flex items-center gap-2.5 px-6 py-4 bg-purple-600 hover:bg-purple-700 text-white rounded-2xl font-bold transition-all shadow-md shadow-purple-600/20 active:scale-95 group"
+                >
+                  <Calendar className="h-4 w-4 transition-transform group-hover:scale-110" />
+                  <span>Reagendar Cita</span>
+                </button>
+              )}
               {statusName === 'scheduled' && (
                 <>
                   <button
@@ -557,9 +568,9 @@ export default function DoctorAppointmentDetailPage() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 w-full min-w-0">
           {/* Main Info Column */}
-          <div className="lg:col-span-2 space-y-8">
+          <div className="w-full min-w-0 lg:col-span-2 space-y-6 lg:space-y-8">
             
             {/* Patient Info */}
             <PremiumCard title="Detalles del Paciente" icon={UserIcon} action={
@@ -852,6 +863,21 @@ export default function DoctorAppointmentDetailPage() {
           </div>
         </div>
       </div>
+
+      {appointment && appointment.doctor && (
+        <RescheduleAppointmentModal
+          isOpen={isRescheduleOpen}
+          onClose={() => setIsRescheduleOpen(false)}
+          appointmentId={appointment.id}
+          doctorId={appointment.doctor.id}
+          doctorName={`${appointment.doctor.first_name} ${appointment.doctor.last_name}`}
+          currentDate={formattedDate ? `${formattedDate} (${formattedTime} hrs)` : undefined}
+          onSuccess={(updated) => {
+            setAppointment(updated);
+            loadAppointment();
+          }}
+        />
+      )}
     </DashboardLayout>
   );
 }

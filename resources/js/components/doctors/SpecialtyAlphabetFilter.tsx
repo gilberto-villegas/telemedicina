@@ -52,7 +52,7 @@ export const SpecialtyAlphabetFilter: React.FC<SpecialtyAlphabetFilterProps> = (
         </p>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-4 max-w-5xl mx-auto">
+      <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4 max-w-5xl mx-auto">
         {alphabet.map((letter) => {
           const isAvailable = availableLetters.includes(letter);
           return (
@@ -61,10 +61,10 @@ export const SpecialtyAlphabetFilter: React.FC<SpecialtyAlphabetFilterProps> = (
               onClick={() => handleLetterClick(letter)}
               disabled={!isAvailable}
               className={cn(
-                "h-14 w-14 rounded-full flex items-center justify-center text-xl font-bold transition-all duration-300 transform hover:scale-110 shadow-md",
+                "h-10 w-10 sm:h-12 sm:w-12 md:h-14 md:w-14 rounded-full flex items-center justify-center text-sm sm:text-lg md:text-xl font-bold transition-all duration-300 transform hover:scale-105 shadow-xs shrink-0",
                 isAvailable 
-                  ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg cursor-pointer" 
-                  : "bg-muted text-muted-foreground opacity-30 cursor-not-allowed"
+                  ? "bg-blue-700 text-white hover:bg-blue-800 hover:shadow-md cursor-pointer" 
+                  : "bg-slate-100 text-slate-400 opacity-40 cursor-not-allowed"
               )}
             >
               {letter}

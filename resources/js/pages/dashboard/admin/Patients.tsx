@@ -15,6 +15,7 @@ import {
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +31,12 @@ export default function AdminPatients() {
     const [patients, setPatients] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm]);
 
     useEffect(() => {
         const currentUser = authService.getUser();
@@ -76,35 +83,38 @@ export default function AdminPatients() {
         return `${p.first_name} ${p.last_name} ${p.email} ${p.document_id}`.toLowerCase().includes(searchTerm.toLowerCase());
     });
 
+    const totalPages = Math.ceil(filteredPatients.length / itemsPerPage);
+    const paginatedPatients = filteredPatients.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
     if (loading || !user) {
         return <div className="p-20 text-center uppercase font-black tracking-widest text-slate-400">Cargando pacientes...</div>;
     }
 
     return (
         <DashboardLayout user={user}>
-            <div className="max-w-7xl mx-auto space-y-4 md:space-y-8 pb-20 px-4 md:px-0 uppercase font-bold text-[10px] md:text-sm">
+            <div className="max-w-6xl mx-auto space-y-6 pb-20 font-bold">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-2">
                     <div className="flex items-center gap-4">
-                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-100 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
+                        <Link to="/dashboard/admin" className="p-3 bg-white border border-slate-200/80 rounded-2xl hover:bg-slate-50 transition-all shadow-sm">
                             <ChevronLeft className="h-5 w-5 text-slate-500" />
                         </Link>
                         <div>
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">PACIENTES REGISTRADOS</h1>
-                            <p className="text-slate-500 text-sm tracking-widest">GESTIÓN DE USUARIOS DEL SISTEMA</p>
+                            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Pacientes Registrados</h1>
+                            <p className="text-slate-500 text-xs sm:text-sm tracking-wider uppercase">Gestión y control de usuarios en la plataforma</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Filters */}
-                <Card className="rounded-[2.5rem] border-none shadow-xl shadow-slate-200/50 overflow-hidden">
-                    <CardContent className="p-6">
+                <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+                    <CardContent className="p-4 sm:p-5">
                         <div className="relative group flex-1">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-blue-700 transition-colors" />
                             <input 
                                 type="text" 
-                                placeholder="BUSCAR POR NOMBRE, EMAIL O CÉDULA..."
-                                className="w-full h-14 pl-12 pr-4 bg-slate-50 border-none rounded-2xl text-sm focus:ring-2 focus:ring-blue-500/20 transition-all font-bold tracking-tight"
+                                placeholder="Buscar por nombre, email o cédula..."
+                                className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-600 focus:bg-white focus:outline-none transition-all font-medium"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -112,75 +122,142 @@ export default function AdminPatients() {
                     </CardContent>
                 </Card>
 
-                {/* Table */}
-                <div className="overflow-hidden">
-                    <div className="overflow-x-auto p-1">
-                        <table className="w-full border-separate border-spacing-y-3">
+                {/* Dual Responsive Container: Cards for mobile, Table for desktop */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    {/* Vista Móvil (Tarjetas Verticales) */}
+                    <div className="grid grid-cols-1 gap-3 p-3 md:hidden">
+                        {filteredPatients.length === 0 ? (
+                            <div className="p-12 text-center text-slate-500 tracking-wide font-bold">No se encontraron pacientes</div>
+                        ) : (
+                            paginatedPatients.map(p => (
+                                <div key={p.id} className={`bg-white rounded-xl border border-slate-200/80 p-4 space-y-3 shadow-2xs ${p.is_blocked ? 'opacity-70 bg-slate-50/50' : ''}`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-purple-700 font-bold shrink-0">
+                                                {p.avatar_url ? (
+                                                    <img src={p.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
+                                                ) : (
+                                                    <UserCircle className="w-5 h-5" />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="font-bold text-slate-900 text-sm truncate">{p.first_name} {p.last_name}</div>
+                                                <div className="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">ID: {p.id.slice(0, 8)}</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            {p.is_blocked ? (
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 text-[10px] font-bold rounded-full border border-rose-200">
+                                                    <XCircle className="w-3 h-3" /> Bloqueado
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">
+                                                    <ShieldCheck className="w-3 h-3" /> Activo
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-2.5 bg-slate-50 rounded-lg text-xs space-y-1">
+                                        <div className="text-slate-800 font-medium break-all">{p.email}</div>
+                                        <div className="text-[11px] text-slate-600 font-medium">CI: {p.document_id || 'N/A'} • TLF: {p.phone || 'N/A'}</div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-1">
+                                        <span className="text-[11px] text-slate-500 font-medium">Acciones rápidas</span>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 px-3 rounded-lg hover:bg-slate-100 transition-all cursor-pointer text-xs font-bold text-blue-700">
+                                                    <MoreHorizontal className="h-4 w-4 mr-1" /> Gestionar
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
+                                                <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Opciones de Usuario</DropdownMenuLabel>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                <DropdownMenuItem onClick={() => handleBlock(p.id, !!p.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${p.is_blocked ? 'focus:bg-emerald-50 focus:text-emerald-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
+                                                    {p.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-emerald-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}
+                                                    <span>{p.is_blocked ? 'Restaurar Acceso' : 'Bloquear Acceso'}</span>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                <DropdownMenuItem onClick={() => handleDelete(p.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-700 cursor-pointer py-2.5 text-rose-600">
+                                                    <Trash2 className="w-4 h-4 mr-2.5" /> Eliminar Paciente
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Vista Desktop (Tabla completa) */}
+                    <div className="hidden md:block overflow-x-auto p-2">
+                        <table className="w-full">
                             <thead>
-                                <tr className="text-slate-400">
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black uppercase tracking-[0.2em] bg-white/30 backdrop-blur-md first:rounded-l-2xl last:rounded-r-2xl">PACIENTE</th>
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black uppercase tracking-[0.2em] bg-white/30 backdrop-blur-md">CONTACTO / CI</th>
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black uppercase tracking-[0.2em] bg-white/30 backdrop-blur-md">ESTADO</th>
-                                    <th className="px-4 md:px-8 py-5 text-right text-[10px] font-black uppercase tracking-[0.2em] bg-white/30 backdrop-blur-md first:rounded-l-2xl last:rounded-r-2xl">ACCIONES</th>
+                                <tr>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50 rounded-l-xl">Paciente</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50">Contacto / CI</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50">Estado</th>
+                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-800 tracking-wide bg-slate-50 rounded-r-xl">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredPatients.length === 0 ? (
                                     <tr>
-                                        <td colSpan={4} className="px-8 py-20 text-center text-slate-400 tracking-widest font-black bg-white/70 backdrop-blur-xl rounded-[2.5rem]">NO SE ENCONTRARON PACIENTES</td>
+                                        <td colSpan={4} className="px-6 py-16 text-center text-slate-500 tracking-wide font-bold">No se encontraron pacientes</td>
                                     </tr>
                                 ) : (
-                                    filteredPatients.map(p => (
-                                        <tr key={p.id} className={`group transition-all hover:scale-[1.01] hover:shadow-xl shadow-slate-900/5 ${p.is_blocked ? 'opacity-60' : ''}`}>
-                                            <td className="px-4 md:px-8 py-6 bg-white/70 backdrop-blur-xl first:rounded-l-3xl md:first:rounded-l-[2.5rem] border-y border-l border-white/40">
-                                                <div className="flex items-center gap-4">
-                                                    <div className="w-12 h-12 md:w-14 md:h-14 bg-emerald-50/50 rounded-2xl flex items-center justify-center text-emerald-600 font-black shadow-inner">
+                                    paginatedPatients.map(p => (
+                                        <tr key={p.id} className={`border-b border-slate-100 last:border-0 hover:bg-slate-50/60 transition-colors ${p.is_blocked ? 'opacity-60' : ''}`}>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3.5">
+                                                    <div className="w-11 h-11 bg-purple-100 rounded-xl flex items-center justify-center text-purple-700 font-bold shrink-0">
                                                         {p.avatar_url ? (
-                                                            <img src={p.avatar_url} alt="" className="w-full h-full object-cover rounded-2xl" />
+                                                            <img src={p.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
                                                         ) : (
-                                                            <UserCircle className="w-6 h-6 md:w-7 md:h-7" />
+                                                            <UserCircle className="w-6 h-6" />
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <div className="font-black text-slate-900 text-lg tracking-tight leading-tight">{p.first_name} {p.last_name}</div>
-                                                        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">ID PACIENTE: {p.id.slice(0,8)}</div>
+                                                        <div className="font-bold text-slate-900 text-sm">{p.first_name} {p.last_name}</div>
+                                                        <div className="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">ID: {p.id.slice(0,8)}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6 bg-white/70 backdrop-blur-xl border-y border-white/40">
-                                                <div className="text-sm text-slate-900 font-bold">{p.email}</div>
-                                                <div className="text-[11px] text-slate-400 font-medium mt-1">CI: {p.document_id} | TLF: {p.phone}</div>
+                                            <td className="px-6 py-4">
+                                                <div className="text-xs text-slate-800 font-medium">{p.email}</div>
+                                                <div className="text-[11px] text-slate-600 font-medium mt-0.5">CI: {p.document_id || 'N/A'} | TLF: {p.phone || 'N/A'}</div>
                                             </td>
-                                            <td className="px-8 py-6 bg-white/70 backdrop-blur-xl border-y border-white/40">
-                                                <div className="flex flex-col gap-1.5">
+                                            <td className="px-6 py-4">
+                                                <div className="flex flex-col gap-1">
                                                     {p.is_blocked ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50/80 text-rose-600 text-[10px] font-black rounded-lg w-fit border border-rose-100 uppercase tracking-widest">
-                                                            <XCircle className="w-3.5 h-3.5" /> BLOQUEADO
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 text-[10px] font-bold rounded-full w-fit border border-rose-200 tracking-wide">
+                                                            <XCircle className="w-3.5 h-3.5" /> Bloqueado
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50/80 text-emerald-600 text-[10px] font-black rounded-lg w-fit border border-emerald-100 uppercase tracking-widest">
-                                                            <ShieldCheck className="w-3.5 h-3.5" /> ACTIVO
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full w-fit border border-emerald-200 tracking-wide">
+                                                            <ShieldCheck className="w-3.5 h-3.5" /> Activo
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-8 py-6 bg-white/70 backdrop-blur-xl last:rounded-r-[2.5rem] border-y border-r border-white/40 text-right">
+                                            <td className="px-6 py-4 text-right">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" className="h-12 w-12 p-0 rounded-2xl hover:bg-slate-100/50 hover:scale-110 transition-all">
-                                                            <MoreHorizontal className="h-6 w-6 text-slate-400" />
+                                                        <Button variant="ghost" className="h-9 w-9 p-0 rounded-xl hover:bg-slate-100 transition-all cursor-pointer">
+                                                            <MoreHorizontal className="h-5 w-5 text-slate-500" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end" className="w-60 rounded-[1.5rem] border-white/40 bg-white/90 backdrop-blur-xl shadow-2xl uppercase font-black p-3">
-                                                        <DropdownMenuLabel className="text-[10px] tracking-widest text-slate-400 mb-2">OPCIONES DE USUARIO</DropdownMenuLabel>
-                                                        <DropdownMenuSeparator className="bg-slate-100/50 mb-2" />
-                                                        <DropdownMenuItem onClick={() => handleBlock(p.id, !!p.is_blocked)} className={`rounded-xl cursor-pointer py-3 ${p.is_blocked ? 'focus:bg-emerald-50 focus:text-emerald-600' : 'focus:bg-amber-50 focus:text-amber-600'}`}>
-                                                            {p.is_blocked ? <ShieldCheck className="w-4 h-4 mr-3" /> : <ShieldAlert className="w-4 h-4 mr-3" />}
-                                                            {p.is_blocked ? 'RESTAURAR ACCESO' : 'BLOQUEAR ACCESO'}
+                                                    <DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
+                                                        <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Opciones de Usuario</DropdownMenuLabel>
+                                                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                        <DropdownMenuItem onClick={() => handleBlock(p.id, !!p.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${p.is_blocked ? 'focus:bg-emerald-50 focus:text-emerald-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
+                                                            {p.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-emerald-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}
+                                                            <span>{p.is_blocked ? 'Restaurar Acceso' : 'Bloquear Acceso'}</span>
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuSeparator className="bg-slate-100/50 my-2" />
-                                                        <DropdownMenuItem onClick={() => handleDelete(p.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-600 cursor-pointer py-3 text-rose-500">
-                                                            <Trash2 className="w-4 h-4 mr-3" /> ELIMINAR PACIENTE
+                                                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                        <DropdownMenuItem onClick={() => handleDelete(p.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-700 cursor-pointer py-2.5 text-rose-600">
+                                                            <Trash2 className="w-4 h-4 mr-2.5" /> Eliminar Paciente
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -191,6 +268,13 @@ export default function AdminPatients() {
                             </tbody>
                         </table>
                     </div>
+                    <PaginationControl
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={filteredPatients.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
             </div>
         </DashboardLayout>

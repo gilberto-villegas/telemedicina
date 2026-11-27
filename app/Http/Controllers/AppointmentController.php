@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Appointment;
 use App\Models\User;
 use App\Models\Status;
+use App\Models\Notification;
 use App\Services\BcvService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -358,6 +359,136 @@ class AppointmentController extends Controller
         return response()->json([
             'message' => 'Cita finalizada exitosamente',
             'appointment' => $appointment->load(['patient', 'doctor', 'medicalRecord', 'prescription'])
+        ]);
+    }
+
+    public function reschedule(Request $request, string $id): JsonResponse
+    {
+        $appointment = Appointment::with(['doctor', 'patient', 'status'])->findOrFail($id);
+        $user = $request->user();
+
+        // 1. Verificar permisos (paciente, doctor de la cita o admin)
+        if ($user->id !== $appointment->patient_id && $user->id !== $appointment->doctor_id && !$user->isAdmin()) {
+            return response()->json(['message' => 'Acceso denegado'], 403);
+        }
+
+        // 2. Verificar que la cita no esté completada o cancelada
+        $statusName = $appointment->status ? $appointment->status->name : null;
+        if (in_array($statusName, ['completed', 'cancelled'])) {
+            return response()->json([
+                'message' => 'No se puede reagendar una cita que ya ha sido completada o cancelada'
+            ], 400);
+        }
+
+        // 3. Validar los datos de entrada
+        $validated = $request->validate([
+            'appointment_date' => 'required|date|after:now',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        $appointmentDate = Carbon::parse($validated['appointment_date'])->setTimezone(config('app.timezone'));
+        if (!$appointmentDate->isFuture()) {
+            return response()->json([
+                'message' => 'La nueva fecha y hora seleccionada debe ser futura'
+            ], 422);
+        }
+
+        $duration = ($appointment->start_time && $appointment->end_time)
+            ? $appointment->start_time->diffInMinutes($appointment->end_time)
+            : 30;
+        if ($duration < 15 || $duration > 120) {
+            $duration = 30;
+        }
+
+        $newStartTime = $appointmentDate;
+        $newEndTime = $appointmentDate->copy()->addMinutes($duration);
+
+        // 4. Verificar que el doctor no tenga otra cita que colisione
+        $conflicting = Appointment::where('doctor_id', $appointment->doctor_id)
+            ->where('id', '!=', $appointment->id)
+            ->whereHas('status', function($query) {
+                $query->whereNotIn('name', ['cancelled', 'pending_payment']);
+            })
+            ->where(function($query) use ($newStartTime, $newEndTime) {
+                $query->where(function($q) use ($newStartTime, $newEndTime) {
+                    $q->where('start_time', '<', $newEndTime)
+                      ->where('end_time', '>', $newStartTime);
+                });
+            })
+            ->exists();
+
+        if ($conflicting) {
+            return response()->json([
+                'message' => 'El horario seleccionado no está disponible para el especialista'
+            ], 409);
+        }
+
+        $formattedNewDate = $newStartTime->format('d/m/Y H:i');
+
+        // 5. Actualizar la cita
+        $updateData = [
+            'start_time' => $newStartTime,
+            'end_time' => $newEndTime,
+        ];
+        if (!empty($validated['reason'])) {
+            $updateData['reason'] = $validated['reason'];
+        }
+
+        // Si ya tenía pago verificado o completado, aseguramos que esté en 'scheduled'
+        $scheduledStatus = Status::where('name', 'scheduled')->first();
+        if ($appointment->payment_id && $scheduledStatus) {
+            $payment = \App\Models\Payment::find($appointment->payment_id);
+            if ($payment && in_array($payment->status?->name ?? '', ['payment_completed', 'completed'])) {
+                $updateData['status_id'] = $scheduledStatus->id;
+            }
+        }
+
+        $appointment->update($updateData);
+
+        // 6. Enviar Notificaciones internas
+        try {
+            $initiator = $user->full_name;
+            $doctorUser = $appointment->doctor;
+            $patientUser = $appointment->patient;
+
+            // Notificación al médico
+            if ($doctorUser) {
+                Notification::create([
+                    'user_id' => $doctorUser->id,
+                    'type' => 'appointment_rescheduled',
+                    'title' => 'Cita Reagendada',
+                    'message' => "La cita con {$patientUser->full_name} ha sido reagendada para el {$formattedNewDate}.",
+                    'data' => [
+                        'appointment_id' => $appointment->id,
+                        'new_date' => $formattedNewDate,
+                    ],
+                    'channels' => ['database'],
+                    'sent_at' => now(),
+                ]);
+            }
+
+            // Notificación al paciente
+            if ($patientUser) {
+                Notification::create([
+                    'user_id' => $patientUser->id,
+                    'type' => 'appointment_rescheduled',
+                    'title' => 'Cita Reagendada con Éxito',
+                    'message' => "Tu cita con el Dr. {$doctorUser->last_name} ha sido reagendada para el {$formattedNewDate}.",
+                    'data' => [
+                        'appointment_id' => $appointment->id,
+                        'new_date' => $formattedNewDate,
+                    ],
+                    'channels' => ['database'],
+                    'sent_at' => now(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error enviando notificaciones de reagendamiento: ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'message' => 'Cita reagendada exitosamente',
+            'appointment' => $appointment->fresh(['doctor.specialty_ref', 'patient', 'status'])
         ]);
     }
 }

@@ -58,17 +58,17 @@ export default function NotificationsPage() {
             <span className="text-sm font-semibold">Regresar al Panel</span>
           </Link>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-black text-slate-900 tracking-tight mb-2 uppercase">
-                Centro de <span className="text-blue-600">Notificaciones</span>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-1">
+                Centro de Notificaciones
               </h1>
-              <p className="text-lg text-slate-500 font-medium">Mantente al día con tus citas y mensajes</p>
+              <p className="text-sm text-slate-500 font-normal">Mantente al día con tus citas y mensajes</p>
             </div>
             {notifications.length > 0 && (
               <Button
                 variant="outline"
-                className="h-12 px-6 rounded-2xl border-slate-200 font-bold hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition-all group"
+                className="h-10 px-4 rounded-xl border-slate-200 font-bold text-xs hover:bg-blue-50 hover:text-blue-600 hover:border-blue-100 transition-all group shrink-0"
                 onClick={() => markAllAsRead()}
                 disabled={isMarkingAllAsRead}
               >

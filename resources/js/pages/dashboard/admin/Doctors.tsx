@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 export default function AdminDoctors() {
     const navigate = useNavigate();
@@ -47,6 +48,12 @@ export default function AdminDoctors() {
     const [filter, setFilter] = useState<'all' | 'verified' | 'pending'>('all');
     const [selectedDoctor, setSelectedDoctor] = useState<any | null>(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, filter]);
 
     useEffect(() => {
         const currentUser = authService.getUser();
@@ -105,6 +112,9 @@ export default function AdminDoctors() {
         return matchesSearch && matchesFilter;
     });
 
+    const totalPages = Math.ceil(filteredDoctors.length / itemsPerPage);
+    const paginatedDoctors = filteredDoctors.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
     if (loading || !user) {
         return <div className="p-20 text-center uppercase font-black">Cargando médicos...</div>;
     }
@@ -154,41 +164,124 @@ export default function AdminDoctors() {
                     </CardContent>
                 </Card>
 
-                {/* Table */}
+                {/* Dual Responsive Container: Cards for mobile, Table for desktop */}
                 <div className="overflow-hidden">
-                    <div className="overflow-x-auto p-1">
+                    {/* Vista Móvil (Tarjetas Verticales) */}
+                    <div className="grid grid-cols-1 gap-3 p-1 md:hidden">
+                        {filteredDoctors.length === 0 ? (
+                            <div className="p-12 text-center text-slate-500 font-bold bg-white rounded-2xl border border-slate-200">No se encontraron médicos</div>
+                        ) : (
+                            paginatedDoctors.map(doc => (
+                                <div key={doc.id} className={`bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-xs ${doc.is_blocked ? 'opacity-70' : ''}`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-700 font-bold shrink-0">
+                                                {doc.avatar_url ? (
+                                                    <img src={doc.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
+                                                ) : (
+                                                    <Stethoscope className="w-6 h-6" />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="font-bold text-slate-900 text-sm truncate">Dr. {doc.first_name} {doc.last_name}</div>
+                                                <div className="text-[11px] text-blue-700 font-semibold tracking-wide truncate">{doc.specialty || 'Sin especialidad'}</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            {doc.is_verified ? (
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">
+                                                    <ShieldCheck className="w-3 h-3" /> Verificado
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-amber-50 text-amber-700 text-[10px] font-bold rounded-full border border-amber-200">
+                                                    <ShieldAlert className="w-3 h-3" /> Pendiente
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-2.5 bg-slate-50 rounded-xl text-xs space-y-1">
+                                        <div className="text-slate-800 font-medium break-all">{doc.email}</div>
+                                        <div className="text-[11px] text-slate-600 font-medium flex items-center justify-between">
+                                            <span>TLF: {doc.phone || 'N/A'}</span>
+                                            {doc.mpps_number && <span className="bg-white px-1.5 py-0.5 rounded border border-slate-200 font-mono text-[10px]">MPPS: {doc.mpps_number}</span>}
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
+                                        <button 
+                                            onClick={() => {
+                                                setSelectedDoctor(doc);
+                                                setIsDetailModalOpen(true);
+                                            }}
+                                            className="text-xs font-bold text-blue-700 hover:underline flex items-center gap-1"
+                                        >
+                                            <Eye className="w-3.5 h-3.5" /> Ver expediente
+                                        </button>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 px-2.5 rounded-lg hover:bg-slate-100 transition-all cursor-pointer text-xs font-bold text-slate-600">
+                                                    <MoreHorizontal className="h-4 w-4 mr-1" /> Acciones
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
+                                                <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Acciones Profesionales</DropdownMenuLabel>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                {!doc.is_verified && (
+                                                    <DropdownMenuItem onClick={() => handleVerify(doc.id)} className="rounded-xl focus:bg-emerald-50 focus:text-emerald-700 cursor-pointer py-2.5 text-emerald-700">
+                                                        <CheckCircle2 className="w-4 h-4 mr-2.5" /> Verificar Credenciales
+                                                    </DropdownMenuItem>
+                                                )}
+                                                <DropdownMenuItem onClick={() => handleBlock(doc.id, !!doc.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${doc.is_blocked ? 'focus:bg-blue-50 focus:text-blue-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
+                                                    {doc.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-blue-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}
+                                                    <span>{doc.is_blocked ? 'Restaurar Acceso' : 'Suspender Cuenta'}</span>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                <DropdownMenuItem onClick={() => handleDelete(doc.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-700 cursor-pointer py-2.5 text-rose-600">
+                                                    <Trash2 className="w-4 h-4 mr-2.5" /> Eliminar Registro
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Vista Desktop (Tabla completa) */}
+                    <div className="hidden md:block overflow-x-auto p-1">
                         <table className="w-full border-separate border-spacing-y-3">
                             <thead>
-                                <tr className="text-slate-400">
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black tracking-widest uppercase bg-white/30 backdrop-blur-md first:rounded-l-2xl last:rounded-r-2xl">DR. / ESPECIALIDAD</th>
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black tracking-widest uppercase bg-white/30 backdrop-blur-md">EMAIL / TLF</th>
-                                    <th className="px-4 md:px-8 py-5 text-left text-[10px] font-black tracking-widest uppercase bg-white/30 backdrop-blur-md">ESTADO</th>
-                                    <th className="px-4 md:px-8 py-5 text-right text-[10px] font-black tracking-widest uppercase bg-white/30 backdrop-blur-md first:rounded-l-2xl last:rounded-r-2xl">ACCIONES</th>
+                                <tr className="text-slate-500">
+                                    <th className="px-4 md:px-8 py-4 text-left text-xs font-bold tracking-wide bg-slate-50 first:rounded-l-2xl last:rounded-r-2xl">Médico / Especialidad</th>
+                                    <th className="px-4 md:px-8 py-4 text-left text-xs font-bold tracking-wide bg-slate-50">Email / Teléfono</th>
+                                    <th className="px-4 md:px-8 py-4 text-left text-xs font-bold tracking-wide bg-slate-50">Estado</th>
+                                    <th className="px-4 md:px-8 py-4 text-right text-xs font-bold tracking-wide bg-slate-50 first:rounded-l-2xl last:rounded-r-2xl">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredDoctors.length === 0 ? (
                                     <tr>
-                                        <td colSpan={4} className="px-4 md:px-8 py-20 text-center text-slate-400 font-black bg-white/70 backdrop-blur-xl rounded-3xl md:rounded-[2.5rem]">NO SE ENCONTRARON MÉDICOS</td>
+                                        <td colSpan={4} className="px-4 md:px-8 py-16 text-center text-slate-500 font-bold bg-white rounded-2xl border border-slate-200">No se encontraron médicos</td>
                                     </tr>
                                 ) : (
-                                    filteredDoctors.map(doc => (
-                                        <tr key={doc.id} className={`group transition-all hover:scale-[1.01] hover:shadow-xl shadow-slate-900/5 ${doc.is_blocked ? 'opacity-60' : ''}`}>
-                                            <td className="px-4 md:px-8 py-6 bg-white/70 backdrop-blur-xl first:rounded-l-3xl md:first:rounded-l-[2.5rem] border-y border-l border-white/40">
+                                    paginatedDoctors.map(doc => (
+                                        <tr key={doc.id} className={`group transition-all hover:scale-[1.005] hover:shadow-md bg-white ${doc.is_blocked ? 'opacity-60' : ''}`}>
+                                            <td className="px-4 md:px-8 py-5 bg-white rounded-l-2xl border-y border-l border-slate-200/80">
                                                 <div className="flex items-center gap-4">
-                                                    <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-50/50 rounded-2xl flex items-center justify-center text-blue-600 font-black shadow-inner">
+                                                    <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-700 font-bold shrink-0">
                                                         {doc.avatar_url ? (
-                                                            <img src={doc.avatar_url} alt="" className="w-full h-full object-cover rounded-2xl" />
+                                                            <img src={doc.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
                                                         ) : (
-                                                            <Stethoscope className="w-6 h-6 md:w-7 md:h-7" />
+                                                            <Stethoscope className="w-6 h-6" />
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <div className="font-black text-slate-900 text-lg tracking-tight leading-tight">DR. {doc.first_name} {doc.last_name}</div>
-                                                        <div className="flex items-center gap-3 mt-1">
-                                                            <div className="text-[10px] text-blue-600 font-bold tracking-widest uppercase">{doc.specialty || 'SIN ESPECIALIDAD'}</div>
+                                                        <div className="font-bold text-slate-900 text-base tracking-tight leading-tight">Dr. {doc.first_name} {doc.last_name}</div>
+                                                        <div className="flex items-center gap-2 mt-1">
+                                                            <div className="text-xs text-blue-700 font-semibold tracking-wide">{doc.specialty || 'Sin especialidad'}</div>
                                                             {doc.mpps_number && (
-                                                                <div className="flex items-center gap-1 text-[10px] text-slate-400 font-bold bg-slate-100 px-2 py-0.5 rounded-full">
+                                                                <div className="flex items-center gap-1 text-[11px] text-slate-600 font-medium bg-slate-100 px-2 py-0.5 rounded-md">
                                                                     MPPS: {doc.mpps_number}
                                                                     <button 
                                                                         onClick={() => window.open('https://sistemas.sacs.gob.ve/consultas/prfsnal_salud', '_blank')}
@@ -203,65 +296,65 @@ export default function AdminDoctors() {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-4 md:px-8 py-6 bg-white/70 backdrop-blur-xl border-y border-white/40">
-                                                <div className="text-sm text-slate-900 font-bold">{doc.email}</div>
-                                                <div className="text-[11px] text-slate-400 font-medium mt-1 uppercase tracking-tight">{doc.phone}</div>
+                                            <td className="px-4 md:px-8 py-5 bg-white border-y border-slate-200/80">
+                                                <div className="text-sm text-slate-900 font-semibold">{doc.email}</div>
+                                                <div className="text-xs text-slate-600 font-medium mt-0.5">{doc.phone}</div>
                                             </td>
-                                            <td className="px-8 py-6 bg-white/70 backdrop-blur-xl border-y border-white/40">
-                                                <div className="flex flex-col gap-1.5">
+                                            <td className="px-8 py-5 bg-white border-y border-slate-200/80">
+                                                <div className="flex flex-col gap-1">
                                                     {doc.is_verified ? (
                                                         <div className="space-y-1">
-                                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50/80 text-emerald-600 text-[10px] font-black rounded-lg w-fit border border-emerald-100 uppercase tracking-widest">
-                                                                <ShieldCheck className="w-3.5 h-3.5" /> VERIFICADO
+                                                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full w-fit border border-emerald-200">
+                                                                <ShieldCheck className="w-3.5 h-3.5" /> Verificado
                                                             </span>
                                                             {doc.verified_at && (
-                                                                <div className="text-[9px] text-slate-400 font-bold flex items-center gap-1">
+                                                                <div className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
                                                                     <Calendar className="w-3 h-3" /> {new Date(doc.verified_at).toLocaleDateString()}
                                                                 </div>
                                                             )}
                                                         </div>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50/80 text-amber-600 text-[10px] font-black rounded-lg w-fit border border-amber-100 uppercase tracking-widest">
-                                                            <ShieldAlert className="w-3.5 h-3.5" /> PENDIENTE
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full w-fit border border-amber-200">
+                                                            <ShieldAlert className="w-3.5 h-3.5" /> Pendiente
                                                         </span>
                                                     )}
                                                     {doc.is_blocked && (
-                                                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-50/80 text-rose-600 text-[10px] font-black rounded-lg w-fit border border-rose-100 uppercase tracking-widest">
-                                                            <XCircle className="w-3.5 h-3.5" /> BLOQUEADO
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 text-xs font-bold rounded-full w-fit border border-rose-200">
+                                                            <XCircle className="w-3.5 h-3.5" /> Bloqueado
                                                         </span>
                                                     )}
                                                 </div>
                                             </td>
-                                            <td className="px-4 md:px-8 py-6 bg-white/70 backdrop-blur-xl last:rounded-r-3xl md:last:rounded-r-[2.5rem] border-y border-r border-white/40 text-right">
+                                            <td className="px-4 md:px-8 py-5 bg-white rounded-r-2xl border-y border-r border-slate-200/80 text-right">
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" className="h-12 w-12 p-0 rounded-2xl hover:bg-slate-100/50 hover:scale-110 transition-all">
-                                                            <MoreHorizontal className="h-6 w-6 text-slate-400" />
+                                                        <Button variant="ghost" className="h-9 w-9 p-0 rounded-xl hover:bg-slate-100 transition-all text-slate-500">
+                                                            <MoreHorizontal className="h-5 w-5" />
                                                         </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end" className="w-60 rounded-[1.5rem] border-white/40 bg-white/90 backdrop-blur-xl shadow-2xl uppercase font-black p-3">
-                                                        <DropdownMenuLabel className="text-[10px] tracking-widest text-slate-400 mb-2">ACCIONES PROFESIONALES</DropdownMenuLabel>
-                                                        <DropdownMenuSeparator className="bg-slate-100/50 mb-2" />
+                                                    <DropdownMenuContent align="end" className="w-60 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
+                                                        <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Acciones Profesionales</DropdownMenuLabel>
+                                                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
                                                         
                                                         <DropdownMenuItem onClick={() => {
                                                             setSelectedDoctor(doc);
                                                             setIsDetailModalOpen(true);
-                                                        }} className="rounded-xl focus:bg-blue-50 focus:text-blue-600 cursor-pointer py-3">
-                                                            <Eye className="w-4 h-4 mr-3" /> VER EXPEDIENTE COMPLETO
+                                                        }} className="rounded-xl focus:bg-blue-50 focus:text-blue-700 cursor-pointer py-2.5 text-slate-700">
+                                                            <Eye className="w-4 h-4 mr-2.5 text-blue-700" /> Ver Expediente Completo
                                                         </DropdownMenuItem>
 
                                                         {!doc.is_verified && (
-                                                            <DropdownMenuItem onClick={() => handleVerify(doc.id)} className="rounded-xl focus:bg-emerald-50 focus:text-emerald-600 cursor-pointer py-3">
-                                                                <CheckCircle2 className="w-4 h-4 mr-3" /> VERIFICAR CRÉDENCIALES
+                                                            <DropdownMenuItem onClick={() => handleVerify(doc.id)} className="rounded-xl focus:bg-emerald-50 focus:text-emerald-700 cursor-pointer py-2.5 text-emerald-700">
+                                                                <CheckCircle2 className="w-4 h-4 mr-2.5" /> Verificar Credenciales
                                                             </DropdownMenuItem>
                                                         )}
-                                                        <DropdownMenuItem onClick={() => handleBlock(doc.id, !!doc.is_blocked)} className={`rounded-xl cursor-pointer py-3 ${doc.is_blocked ? 'focus:bg-blue-50 focus:text-blue-600' : 'focus:bg-amber-50 focus:text-amber-600'}`}>
-                                                            {doc.is_blocked ? <ShieldCheck className="w-4 h-4 mr-3" /> : <ShieldAlert className="w-4 h-4 mr-3" />}
-                                                            {doc.is_blocked ? 'RESTAURAR ACCESO' : 'SUSPENDER CUENTA'}
+                                                        <DropdownMenuItem onClick={() => handleBlock(doc.id, !!doc.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${doc.is_blocked ? 'focus:bg-blue-50 focus:text-blue-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
+                                                            {doc.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-blue-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}
+                                                            <span>{doc.is_blocked ? 'Restaurar Acceso' : 'Suspender Cuenta'}</span>
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuSeparator className="bg-slate-100/50 my-2" />
-                                                        <DropdownMenuItem onClick={() => handleDelete(doc.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-600 cursor-pointer py-3 text-rose-500">
-                                                            <Trash2 className="w-4 h-4 mr-3" /> ELIMINAR REGISTRO
+                                                        <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                        <DropdownMenuItem onClick={() => handleDelete(doc.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-700 cursor-pointer py-2.5 text-rose-600">
+                                                            <Trash2 className="w-4 h-4 mr-2.5" /> Eliminar Registro
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -272,6 +365,13 @@ export default function AdminDoctors() {
                             </tbody>
                         </table>
                     </div>
+                    <PaginationControl
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={filteredDoctors.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
 
                 <DoctorDetailsModal 

@@ -98,28 +98,27 @@ export default function AdminBanks() {
 
     return (
         <DashboardLayout user={user}>
-            <div className="max-w-7xl mx-auto space-y-10 pb-12 relative z-10">
+            <div className="w-full space-y-6 pb-12 relative z-10">
                 {/* Header Section */}
-                <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20">
-                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
-                        <div className="space-y-4">
-                            <Link to="/dashboard/admin" className="group inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">
-                                <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-1" />
+                <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                        <div className="space-y-1.5">
+                            <Link to="/dashboard/admin" className="group inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-white/25 transition-all mb-1">
+                                <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
                                 Regresar
                             </Link>
-                            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase">
-                                Gestión de <span className="text-blue-200">Bancos</span>
+                            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                                Gestión de Bancos
                             </h1>
-                            <p className="text-blue-100 text-lg max-w-xl font-medium uppercase tracking-tight">
+                            <p className="text-blue-100 text-xs sm:text-sm font-normal max-w-xl">
                                 Administra las entidades bancarias disponibles para pagos y configuraciones.
                             </p>
                         </div>
                         <button 
                             onClick={() => { setEditingBank(null); setFormData({ name: '', code: '', is_active: true }); setIsModalOpen(true); }}
-                            className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl transition-all flex items-center gap-3 active:scale-95"
+                            className="h-10 px-4 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-bold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 self-start sm:self-auto"
                         >
-                            <Plus className="h-5 w-5" />
+                            <Plus className="h-4 w-4" />
                             Agregar Banco
                         </button>
                     </div>

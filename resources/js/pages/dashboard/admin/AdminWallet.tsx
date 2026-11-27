@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { CheckCircle, Clock, Upload, X, ShieldCheck, Mail, Phone } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Bank {
   id: string;
@@ -62,6 +63,39 @@ export default function AdminWallet() {
   const [receiptUrl, setReceiptUrl] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [completedPage, setCompletedPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const [viewingReceipt, setViewingReceipt] = useState<string | null>(null);
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
+
+  const formatReceiptUrl = (url: string | null) => {
+    if (!url) return '';
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    if (url.startsWith('/storage/')) return `${window.location.origin}${url}`;
+    if (url.startsWith('storage/')) return `${window.location.origin}/${url}`;
+    return `${window.location.origin}/storage/${url}`;
+  };
+
+  const handleReceiptUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setUploadingReceipt(true);
+    try {
+      const res = await api.post('/payments/upload-proof', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setReceiptUrl(res.data.url);
+    } catch (err: any) {
+      alert(err.response?.data?.message || 'Error al subir la imagen del recibo');
+    } finally {
+      setUploadingReceipt(false);
+    }
+  };
 
   useEffect(() => {
     setUser(authService.getUser());
@@ -114,38 +148,38 @@ export default function AdminWallet() {
 
   const pendingRequests = Array.isArray(requests) ? requests.filter(r => r.status === 'pending') : [];
   const completedRequests = Array.isArray(requests) ? requests.filter(r => r.status === 'completed') : [];
+  const totalCompletedPages = Math.ceil(completedRequests.length / itemsPerPage);
+  const paginatedCompleted = completedRequests.slice((completedPage - 1) * itemsPerPage, completedPage * itemsPerPage);
 
   return (
     <DashboardLayout user={user}>
       <div className="max-w-7xl mx-auto space-y-10 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-700">
         
         {/* Header Hero */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-2xl shadow-slate-900/20">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-          
-          <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest">
-                <ShieldCheck className="w-4 h-4" /> Administración Financiera
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
+          <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="space-y-1.5 text-center sm:text-left">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5" /> Administración Financiera
               </div>
-              <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase tracking-tight">
-                Pagos a <span className="text-blue-400">Médicos</span>
+              <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                Pagos a Médicos
               </h1>
-              <p className="text-slate-300 text-lg max-w-xl font-medium leading-relaxed uppercase tracking-tight">
+              <p className="text-blue-100 text-xs sm:text-sm font-normal max-w-lg">
                 Revisa y procesa las solicitudes de retiro de ganancias de los médicos en la plataforma.
               </p>
             </div>
 
-            <div className="flex gap-4">
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 min-w-[180px] text-center">
-                <p className="text-slate-400 text-xs font-bold tracking-widest uppercase mb-2">Por Pagar</p>
-                <div className="text-4xl font-black text-white tracking-tighter">
+            <div className="flex gap-3 shrink-0">
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2 text-center min-w-[100px]">
+                <p className="text-blue-100 text-[10px] font-bold tracking-wider uppercase mb-0.5">Por Pagar</p>
+                <div className="text-2xl font-black text-white">
                   {pendingRequests.length}
                 </div>
               </div>
-              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 min-w-[180px] text-center hidden md:block">
-                <p className="text-slate-400 text-xs font-bold tracking-widest uppercase mb-2">Completados</p>
-                <div className="text-4xl font-black text-white tracking-tighter">
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-4 py-2 text-center min-w-[100px]">
+                <p className="text-blue-100 text-[10px] font-bold tracking-wider uppercase mb-0.5">Completados</p>
+                <div className="text-2xl font-black text-white">
                   {completedRequests.length}
                 </div>
               </div>
@@ -207,7 +241,7 @@ export default function AdminWallet() {
                       {/* Action Button */}
                       <button
                         onClick={() => setSelectedRequest(req)}
-                        className="w-full py-4 bg-slate-900 text-white rounded-xl font-black uppercase text-xs tracking-widest transition-all hover:bg-slate-800 active:scale-[0.98] shadow-lg shadow-slate-900/20"
+                        className="w-full py-3.5 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold uppercase text-xs tracking-wider transition-all active:scale-[0.98] shadow-md shadow-blue-700/20 cursor-pointer"
                       >
                         Revisar y Efectuar Pago
                       </button>
@@ -221,26 +255,26 @@ export default function AdminWallet() {
           {/* Historial */}
           <div className="space-y-6 pt-10 border-t border-slate-200">
             <h2 className="text-xl font-black text-slate-900 uppercase tracking-tighter flex items-center gap-3">
-              <div className="p-2 bg-emerald-100 text-emerald-600 rounded-xl">
+              <div className="p-2 bg-purple-100 text-purple-600 rounded-xl">
                 <CheckCircle className="w-5 h-5" />
               </div>
               Pagos Completados
             </h2>
 
-            <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl shadow-slate-200/50 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
               <div className="overflow-x-auto p-2">
                 <table className="w-full">
                   <thead>
                     <tr>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 rounded-l-2xl">Fecha</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50">Médico</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50">Monto Aprob.</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50">Estado</th>
-                      <th className="px-6 py-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50 rounded-r-2xl">Comprobante</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50 rounded-l-xl">Fecha</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50">Médico</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50">Monto Aprob.</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50">Estado</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50 rounded-r-xl">Comprobante</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {completedRequests.map((req) => (
+                    {paginatedCompleted.map((req) => (
                       <tr key={req.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/50 transition-colors">
                         <td className="px-6 py-4 text-sm font-bold text-slate-500 uppercase tracking-wider">
                           {req.created_at ? format(new Date(req.created_at), "dd MMM yyyy", { locale: es }) : 'N/A'}
@@ -258,7 +292,13 @@ export default function AdminWallet() {
                         </td>
                         <td className="px-6 py-4 text-sm">
                           {req.receipt_image_url ? (
-                            <a href={req.receipt_image_url} target="_blank" rel="noreferrer" className="text-blue-600 font-bold hover:underline">Ver Recibo</a>
+                            <button
+                              type="button"
+                              onClick={() => setViewingReceipt(formatReceiptUrl(req.receipt_image_url))}
+                              className="text-blue-700 font-bold hover:underline hover:text-blue-800 transition-colors cursor-pointer"
+                            >
+                              Ver Recibo
+                            </button>
                           ) : (
                             <span className="text-slate-400 font-bold">N/A</span>
                           )}
@@ -275,6 +315,13 @@ export default function AdminWallet() {
                   </tbody>
                 </table>
               </div>
+              <PaginationControl
+                currentPage={completedPage}
+                totalPages={totalCompletedPages}
+                totalItems={completedRequests.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCompletedPage}
+              />
             </div>
           </div>
         </div>
@@ -369,17 +416,29 @@ export default function AdminWallet() {
                   <form id="approve-form" onSubmit={handleApprove} className="space-y-6">
                     <div className="space-y-2">
                       <label className="text-[10px] font-black text-slate-400 ml-2 tracking-widest uppercase flex items-center gap-2">
-                        <Upload className="w-3 h-3" /> URL del Comprobante de Pago
+                        <Upload className="w-3 h-3 text-purple-600" /> Comprobante de Pago
                       </label>
-                      <input 
-                        type="url" 
-                        placeholder="https://ejemplo.com/comprobante.jpg"
-                        className="w-full h-14 px-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-bold placeholder:text-slate-300"
-                        value={receiptUrl}
-                        onChange={(e) => setReceiptUrl(e.target.value)}
-                        required
-                      />
-                      <p className="text-[10px] text-slate-400 font-bold ml-2">Sube la imagen a un servidor (ejm: Imgur) y pega el link.</p>
+                      <div className="flex gap-2">
+                        <input 
+                          type="text" 
+                          placeholder="https://... o ruta del comprobante"
+                          className="flex-1 h-14 px-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-sm font-bold placeholder:text-slate-300"
+                          value={receiptUrl}
+                          onChange={(e) => setReceiptUrl(e.target.value)}
+                          required
+                        />
+                        <label className="h-14 px-4 bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 rounded-2xl flex items-center justify-center font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors shrink-0">
+                          {uploadingReceipt ? 'Subiendo...' : 'Subir'}
+                          <input 
+                            type="file" 
+                            accept="image/*,application/pdf" 
+                            className="hidden" 
+                            onChange={handleReceiptUpload} 
+                            disabled={uploadingReceipt}
+                          />
+                        </label>
+                      </div>
+                      <p className="text-[10px] text-slate-400 font-bold ml-2">Puedes subir el archivo directamente o pegar un enlace seguro.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -405,12 +464,62 @@ export default function AdminWallet() {
                   <button 
                     form="approve-form"
                     disabled={processing}
-                    className="flex-[2] py-4 bg-blue-600 text-white rounded-xl font-black uppercase text-xs tracking-widest transition-all hover:bg-blue-700 active:scale-[0.98] shadow-lg shadow-blue-500/20 disabled:opacity-50"
+                    className="flex-[2] py-4 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold uppercase text-xs tracking-wider transition-all active:scale-[0.98] shadow-md shadow-blue-700/20 disabled:opacity-50 cursor-pointer"
                   >
                     {processing ? 'Confirmando...' : 'Confirmar Pago a Médico'}
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de Visor de Recibo */}
+      {viewingReceipt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 border border-slate-200">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                <CheckCircle className="h-5 w-5 text-emerald-600" />
+                Comprobante de Pago
+              </h3>
+              <button
+                onClick={() => setViewingReceipt(null)}
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="bg-slate-50 rounded-2xl p-2 border border-slate-100 overflow-hidden flex items-center justify-center min-h-[300px] max-h-[70vh]">
+              {viewingReceipt.endsWith('.pdf') ? (
+                <iframe src={viewingReceipt} className="w-full h-[60vh] rounded-xl" title="Comprobante PDF" />
+              ) : (
+                <img
+                  src={viewingReceipt}
+                  alt="Comprobante de pago"
+                  className="max-h-[65vh] w-auto object-contain rounded-xl"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = 'https://placehold.co/600x400?text=Comprobante+no+disponible';
+                  }}
+                />
+              )}
+            </div>
+            <div className="flex justify-between items-center pt-2">
+              <a
+                href={viewingReceipt}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-blue-700 hover:text-blue-800 hover:underline"
+              >
+                Abrir en pestaña nueva ↗
+              </a>
+              <button
+                onClick={() => setViewingReceipt(null)}
+                className="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors cursor-pointer"
+              >
+                Cerrar
+              </button>
             </div>
           </div>
         </div>
