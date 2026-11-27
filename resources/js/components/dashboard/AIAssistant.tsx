@@ -138,12 +138,12 @@ export function AIAssistant() {
       {/* Chat Bubble / Panel */}
       {isOpen && (
         <div className="mb-3 sm:mb-4 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-300 pointer-events-auto">
-          <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 flex items-center justify-between text-white">
+          <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 p-4 flex items-center justify-between text-white shadow-md">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
                 <MessageCircle className="h-4 w-4" />
               </div>
-              <span className="font-bold text-sm tracking-tight text-white">Guía de Salud IA</span>
+              <span className="font-bold text-sm tracking-tight text-white">Guía de Salud VilSalud</span>
             </div>
             <div className="flex items-center gap-1">
               <button 
@@ -211,7 +211,7 @@ export function AIAssistant() {
             )}
           </div>
           <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-center">
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Asistente Virtual IA • Español</p>
+            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Guía Virtual • VilSalud</p>
           </div>
         </div>
       )}
@@ -219,14 +219,14 @@ export function AIAssistant() {
       {/* Trigger Avatar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`pointer-events-auto group relative w-16 h-16 rounded-3xl bg-white shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border border-white flex items-center justify-center transition-all duration-500 hover:scale-110 active:scale-95 hover:shadow-[0_15px_50px_-10px_rgba(59,130,246,0.3)] ${isOpen ? 'ring-4 ring-blue-500/20' : ''}`}
+        className={`pointer-events-auto group relative w-16 h-16 rounded-3xl bg-slate-900/90 shadow-[0_10px_35px_-10px_rgba(147,51,234,0.3)] border border-purple-500/30 hover:border-purple-400 flex items-center justify-center transition-all duration-500 hover:scale-110 active:scale-95 hover:shadow-[0_15px_45px_-10px_rgba(147,51,234,0.45)] ${isOpen ? 'ring-4 ring-purple-500/30' : ''}`}
       >
-        <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 border-4 border-white rounded-full animate-pulse shadow-sm z-10" />
-        <div className="w-full h-full p-0.5 rounded-3xl overflow-hidden">
+        <div className="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-slate-900 rounded-full animate-pulse shadow-md z-10" />
+        <div className="w-full h-full p-1 rounded-3xl overflow-hidden flex items-center justify-center">
           <img 
             src="/assets/images/assistant.png" 
-            alt="AI Assistant" 
-            className="w-full h-full object-cover rounded-[1.3rem]"
+            alt="Asistente VilSalud" 
+            className="w-full h-full object-cover rounded-2xl"
           />
         </div>
         
@@ -240,7 +240,7 @@ export function AIAssistant() {
 
         {/* Pulsing ring when closed */}
         {!isOpen && (
-          <div className="absolute inset-0 rounded-3xl border-2 border-blue-400 animate-ping opacity-20" />
+          <div className="absolute inset-0 rounded-3xl border-2 border-purple-400/40 animate-ping opacity-25" />
         )}
       </button>
     </div>
