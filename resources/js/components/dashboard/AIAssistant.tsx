@@ -219,13 +219,14 @@ export function AIAssistant() {
       {/* Trigger Avatar */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`pointer-events-auto group relative w-16 h-16 rounded-3xl bg-slate-900/90 shadow-[0_10px_35px_-10px_rgba(147,51,234,0.3)] border border-purple-500/30 hover:border-purple-400 flex items-center justify-center transition-all duration-500 hover:scale-110 active:scale-95 hover:shadow-[0_15px_45px_-10px_rgba(147,51,234,0.45)] ${isOpen ? 'ring-4 ring-purple-500/30' : ''}`}
+        className={`pointer-events-auto group relative w-16 h-16 rounded-3xl bg-slate-900/90 shadow-[0_10px_35px_-10px_rgba(147,51,234,0.3)] border border-purple-500/40 hover:border-purple-400 flex items-center justify-center transition-all duration-500 hover:scale-110 active:scale-95 hover:shadow-[0_15px_45px_-10px_rgba(147,51,234,0.5)] ${isOpen ? 'ring-4 ring-purple-500/30' : ''}`}
       >
-        <div className="absolute -top-1 -right-1 w-5 h-5 bg-emerald-500 border-2 border-slate-900 rounded-full animate-pulse shadow-md z-10" />
+        {/* Dot indicador azul y morado (reemplaza lo verde) */}
+        <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-blue-500 to-purple-600 border-2 border-slate-900 rounded-full animate-pulse shadow-md shadow-purple-500/50 z-10" />
         <div className="w-full h-full p-1 rounded-3xl overflow-hidden flex items-center justify-center">
           <img 
-            src="/assets/images/assistant.png" 
-            alt="Asistente VilSalud" 
+            src="/assets/images/assistant-vilsalud.png?v=2" 
+            alt="Guía VilSalud" 
             className="w-full h-full object-cover rounded-2xl"
           />
         </div>
