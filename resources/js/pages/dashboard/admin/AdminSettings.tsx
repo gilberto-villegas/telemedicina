@@ -9,15 +9,16 @@ import {
     Send, 
     CreditCard, 
     CheckCircle, 
-    ArrowLeft, 
+    ChevronLeft, 
     Camera, 
     Loader2,
     Mail,
     Phone,
     Wallet,
-    Sparkles,
     Settings as SettingsIcon,
-    Percent
+    Percent,
+    ShieldCheck,
+    Smartphone
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -49,16 +50,19 @@ interface Bank {
   code: string;
 }
 
-const InputField = ({ label, icon: Icon, value, onChange, placeholder, type = "text", required = false }: any) => (
-  <div className="space-y-2 group">
-    <label className="text-[10px] font-black text-slate-400 ml-2 tracking-widest uppercase">{label}</label>
+const FormField = ({ label, icon: Icon, value, onChange, placeholder, type = "text", required = false, disabled = false }: any) => (
+  <div>
+    <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
     <div className="relative">
-      {Icon && <Icon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />}
+      {Icon && (
+        <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
+      )}
       <input 
         required={required}
         type={type}
+        disabled={disabled}
         placeholder={placeholder}
-        className={`w-full h-14 ${Icon ? 'pl-12' : 'px-4'} pr-4 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all text-sm font-bold placeholder:text-slate-300 uppercase tracking-tighter`}
+        className={`w-full h-11 ${Icon ? 'pl-10' : 'px-3.5'} pr-3.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all text-sm text-slate-800 placeholder:text-slate-400 font-normal disabled:bg-slate-50 disabled:text-slate-500`}
         value={value}
         onChange={onChange}
       />
@@ -66,26 +70,26 @@ const InputField = ({ label, icon: Icon, value, onChange, placeholder, type = "t
   </div>
 );
 
-const BankSelect = ({ label, value, onChange, placeholder, banks = [] }: any) => (
-  <div className="space-y-2 group">
-    <label className="text-[10px] font-black text-slate-400 ml-2 tracking-widest uppercase">{label}</label>
+const BankSelectField = ({ label, value, onChange, placeholder, banks = [] }: any) => (
+  <div>
+    <label className="block text-xs font-semibold text-slate-700 mb-1.5">{label}</label>
     <div className="relative">
       <select 
-        className="w-full h-14 px-4 bg-white/50 backdrop-blur-sm border border-slate-100 rounded-2xl focus:ring-4 focus:ring-blue-500/5 focus:border-blue-500 transition-all text-sm font-bold appearance-none uppercase tracking-tighter"
+        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all text-sm text-slate-800 font-normal appearance-none cursor-pointer"
         value={value}
         onChange={(e) => {
           const bank = banks.find((b: any) => b.id === e.target.value);
           onChange(e.target.value, bank?.name || '');
         }}
       >
-        <option value="">{placeholder || 'SELECCIONE BANCO'}</option>
+        <option value="">{placeholder || 'Seleccione banco...'}</option>
         {banks.map((b: any) => (
           <option key={b.id} value={b.id}>{b.code} - {b.name}</option>
         ))}
       </select>
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-300">
+      <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>
     </div>
@@ -106,7 +110,6 @@ export default function AdminSettings() {
   });
   
   const [banks, setBanks] = useState<Bank[]>([]);
-  
   const [systemSettings, setSystemSettings] = useState({ platform_fee_percent: '0' });
   const [bcvRate, setBcvRate] = useState<string>('Cargando...');
   const [savingSystem, setSavingSystem] = useState(false);
@@ -154,7 +157,7 @@ export default function AdminSettings() {
     api.get('/exchange-rate').then(r => setBcvRate(Number(r.data.rate).toFixed(2))).catch(() => setBcvRate('Error al cargar'));
   }, [navigate]);
 
-  const handleInputChange = (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const handleInputChange = (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setFormData(prev => ({ ...prev, [field]: e.target.value }));
 
   const handleAvatarClick = () => fileInputRef.current?.click();
@@ -210,263 +213,382 @@ export default function AdminSettings() {
 
   if (loading || !user) return (
     <div className="flex h-screen items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-12 h-12 text-blue-600 animate-spin" />
-            <p className="text-slate-400 font-black tracking-widest uppercase text-xs">Preparando Experiencia Premium...</p>
+        <div className="flex flex-col items-center gap-3">
+            <Loader2 className="w-10 h-10 text-blue-700 animate-spin" />
+            <p className="text-slate-500 font-semibold text-sm">Cargando configuración...</p>
         </div>
     </div>
   );
 
   return (
     <DashboardLayout user={user}>
-      <div className="max-w-6xl mx-auto space-y-12 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <div className="max-w-6xl mx-auto space-y-6 md:space-y-8 pb-20">
         
         {/* Header Section */}
-        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-5 relative z-10">
-                <div className="flex items-center gap-4 w-full sm:w-auto">
-                    <div className="relative group cursor-pointer shrink-0" onClick={handleAvatarClick}>
-                        <div className="w-16 h-16 rounded-2xl p-0.5 bg-white/20 hover:bg-white/30 transition-all duration-300 backdrop-blur-md border border-white/30">
-                            <div className="w-full h-full rounded-[0.9rem] bg-white flex items-center justify-center overflow-hidden relative">
-                                {formData.avatar_url ? (
-                                    <img src={formData.avatar_url} alt="Profile" className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500" />
-                                ) : (
-                                    <span className="text-xl font-black text-blue-700">
-                                        {formData.first_name?.[0]}{formData.last_name?.[0]}
-                                    </span>
-                                )}
-                                {uploading && (
-                                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center">
-                                        <Loader2 className="h-6 w-6 text-white animate-spin" />
-                                    </div>
-                                )}
-                                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                    <Camera className="h-6 w-6 text-white" />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center text-blue-700 border border-slate-100 group-hover:scale-110 transition-transform">
-                            <Sparkles className="w-3.5 h-3.5 text-blue-700" />
-                        </div>
-                    </div>
-
-                    <div>
-                        <Link to="/dashboard/admin" className="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white transition-colors mb-1">
-                            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-                            <span>Panel Administrativo</span>
-                        </Link>
-                        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                            {formData.first_name} {formData.last_name}
-                        </h1>
-                        <p className="text-blue-100/90 text-xs sm:text-sm font-normal">
-                            Mi Configuración Administrativa
-                        </p>
-                    </div>
-                </div>
-
-                <div className="w-full sm:w-auto flex justify-end shrink-0">
-                    <Button 
-                        onClick={(e) => handleSubmit(e)}
-                        disabled={saving}
-                        className={`w-full sm:w-auto h-10 px-5 rounded-xl text-xs font-bold tracking-wider transition-all shadow-sm ${
-                            saved ? 'bg-emerald-500 text-white' : 'bg-white text-blue-700 hover:bg-blue-50'
-                        }`}
-                    >
-                        {saved ? <CheckCircle className="w-4 h-4 mr-2" /> : saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                        {saved ? 'GUARDADO' : saving ? 'GUARDANDO...' : 'ACTUALIZAR PERFIL'}
-                    </Button>
-                </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+          <div className="flex items-center gap-3.5">
+            <Link 
+              to="/dashboard/admin" 
+              className="p-2.5 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-all shadow-xs text-slate-600 hover:text-slate-900"
+              title="Volver al panel"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Configuración del Sistema
+              </h1>
+              <p className="text-slate-500 text-xs sm:text-sm font-normal">
+                Perfil de administrador, cuentas de recaudación y parámetros globales
+              </p>
             </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Button 
+              onClick={handleSubmit}
+              disabled={saving}
+              className={`h-11 px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm ${
+                saved 
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
+                  : 'bg-blue-700 hover:bg-blue-800 text-white'
+              }`}
+            >
+              {saved ? (
+                <>
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Guardado
+                </>
+              ) : saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="w-4 h-4 mr-2" />
+                  Guardar Perfil
+                </>
+              )}
+            </Button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        {/* Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
             
-            {/* Sidebar Column */}
-            <div className="lg:col-span-4 space-y-10">
-                <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl shadow-slate-200 overflow-hidden">
-                    <div className="bg-slate-50 p-8 border-b border-slate-100">
-                        <div className="flex items-center gap-4">
-                            <div className="p-3 bg-white rounded-2xl shadow-sm">
-                                <UserIcon className="w-6 h-6 text-blue-600" />
-                            </div>
-                            <div>
-                                <h2 className="font-black text-slate-900 tracking-tighter leading-tight uppercase">Datos Personales</h2>
-                                <p className="text-[10px] text-slate-500 font-bold tracking-widest uppercase">Identidad de la cuenta</p>
-                            </div>
+          {/* Left Column (4 cols): Profile + Global Settings */}
+          <div className="lg:col-span-4 space-y-6">
+            
+            {/* Perfil del Administrador */}
+            <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/70">
+                <div className="p-2 bg-blue-100/70 text-blue-700 rounded-xl">
+                  <UserIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 leading-tight">Datos del Administrador</h2>
+                  <p className="text-xs text-slate-500">Información básica de tu cuenta</p>
+                </div>
+              </div>
+              
+              <CardContent className="p-5 space-y-4">
+                {/* Avatar Preview & Upload */}
+                <div className="flex items-center gap-4 pb-3 border-b border-slate-100">
+                  <div 
+                    className="relative group cursor-pointer shrink-0" 
+                    onClick={handleAvatarClick}
+                    title="Cambiar foto de perfil"
+                  >
+                    <div className="w-16 h-16 rounded-2xl bg-slate-100 border-2 border-slate-200 flex items-center justify-center overflow-hidden">
+                      {formData.avatar_url ? (
+                        <img 
+                          src={formData.avatar_url} 
+                          alt="Avatar" 
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform" 
+                        />
+                      ) : (
+                        <span className="text-lg font-black text-blue-700">
+                          {formData.first_name?.[0]}{formData.last_name?.[0]}
+                        </span>
+                      )}
+                      {uploading && (
+                        <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center">
+                          <Loader2 className="h-5 w-5 text-white animate-spin" />
                         </div>
+                      )}
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-2xl">
+                        <Camera className="h-5 w-5 text-white" />
+                      </div>
                     </div>
-                    <CardContent className="p-8 space-y-6">
-                        <InputField 
-                            label="Nombre" value={formData.first_name} 
-                            onChange={handleInputChange('first_name')} required 
-                        />
-                        <InputField 
-                            label="Apellido" value={formData.last_name} 
-                            onChange={handleInputChange('last_name')} required 
-                        />
-                        <InputField 
-                            label="Correo Electrónico" icon={Mail} 
-                            value={formData.email} onChange={handleInputChange('email')} 
-                            type="email" required 
-                        />
-                        <InputField 
-                            label="Teléfono" icon={Phone} 
-                            value={formData.phone} onChange={handleInputChange('phone')} 
-                            type="tel" required 
-                        />
-                    </CardContent>
-                </Card>
-
-                <div className="p-10 rounded-[2.5rem] bg-gradient-to-br from-blue-600 to-indigo-700 text-white relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 p-8 opacity-10 rotate-12 group-hover:scale-125 transition-transform duration-700">
-                        <Wallet className="w-32 h-32" />
-                    </div>
-                    <h3 className="text-2xl font-black tracking-tighter mb-4 italic leading-tight lowercase">
-                        Tus ingresos <br/> en un solo lugar
-                    </h3>
-                    <p className="text-white/60 text-xs font-bold leading-relaxed uppercase tracking-wider">
-                        Configura tus métodos de pago para recibir recaudaciones de manera segura.
-                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">Foto de Perfil</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">JPG o PNG. Haz clic para cambiar.</p>
+                  </div>
                 </div>
 
-                <Card className="rounded-[2.5rem] border-none bg-white shadow-2xl shadow-slate-200 overflow-hidden">
-                    <div className="bg-amber-50 p-8 border-b border-amber-100 flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <div className="p-3 bg-white rounded-2xl shadow-sm">
-                                <SettingsIcon className="w-6 h-6 text-amber-600" />
-                            </div>
-                            <div>
-                                <h2 className="font-black text-amber-900 tracking-tighter leading-tight uppercase">Sistema Global</h2>
-                                <p className="text-[10px] text-amber-600 font-bold tracking-widest uppercase">Comisiones y Tasas</p>
-                            </div>
-                        </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <FormField 
+                    label="Nombre" 
+                    value={formData.first_name} 
+                    onChange={handleInputChange('first_name')} 
+                    required 
+                    placeholder="Nombre"
+                  />
+                  <FormField 
+                    label="Apellido" 
+                    value={formData.last_name} 
+                    onChange={handleInputChange('last_name')} 
+                    required 
+                    placeholder="Apellido"
+                  />
+                </div>
+
+                <FormField 
+                  label="Correo Electrónico" 
+                  icon={Mail} 
+                  value={formData.email} 
+                  onChange={handleInputChange('email')} 
+                  type="email" 
+                  required 
+                  placeholder="admin@vilsalud.com"
+                />
+
+                <FormField 
+                  label="Teléfono" 
+                  icon={Phone} 
+                  value={formData.phone} 
+                  onChange={handleInputChange('phone')} 
+                  type="tel" 
+                  required 
+                  placeholder="+58 (412) 000-0000"
+                />
+              </CardContent>
+            </Card>
+
+            {/* Parámetros Globales del Sistema */}
+            <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="p-5 border-b border-slate-100 flex items-center gap-3 bg-slate-50/70">
+                <div className="p-2 bg-purple-100/70 text-purple-700 rounded-xl">
+                  <SettingsIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900 leading-tight">Parámetros del Sistema</h2>
+                  <p className="text-xs text-slate-500">Tasas y comisiones de la plataforma</p>
+                </div>
+              </div>
+
+              <CardContent className="p-5">
+                <form onSubmit={handleSystemSubmit} className="space-y-4">
+                  <FormField 
+                    label="Comisión de Plataforma (%)" 
+                    icon={Percent} 
+                    value={systemSettings.platform_fee_percent} 
+                    onChange={(e: any) => setSystemSettings(p => ({...p, platform_fee_percent: e.target.value}))} 
+                    type="number" 
+                    required 
+                    placeholder="0"
+                  />
+                  
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Tasa de Cambio Oficial (BCV)
+                    </label>
+                    <div className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-sm font-medium text-slate-800">
+                      <span className="font-bold">{bcvRate} Bs. / USD</span>
+                      <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-semibold">
+                        Automático BCV
+                      </span>
                     </div>
-                    <CardContent className="p-8 space-y-6">
-                        <form onSubmit={handleSystemSubmit} className="space-y-6">
-                            <InputField 
-                                label="Comisión de Plataforma (%)" icon={Percent} 
-                                value={systemSettings.platform_fee_percent} onChange={(e: any) => setSystemSettings(p => ({...p, platform_fee_percent: e.target.value}))} 
-                                type="number" required 
-                            />
-                            
-                            <div className="space-y-2 group">
-                              <label className="text-[10px] font-black text-slate-400 ml-2 tracking-widest uppercase">Tasa de Cambio (VES/USD)</label>
-                              <div className="w-full h-14 px-4 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between text-sm font-bold text-slate-600">
-                                <span>{bcvRate} Bs.</span>
-                                <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-1 rounded-full uppercase tracking-widest">Desde BCV</span>
-                              </div>
-                            </div>
-                            
-                            <Button 
-                                type="submit"
-                                disabled={savingSystem}
-                                className={`w-full h-12 rounded-xl text-sm font-black tracking-widest transition-all active:scale-95 shadow-lg border-none ${
-                                    systemSaved ? 'bg-emerald-500 text-white hover:bg-emerald-600' : 'bg-amber-500 text-white hover:bg-amber-600'
-                                }`}
-                            >
-                                {systemSaved ? <CheckCircle className="w-5 h-5 mr-3" /> : savingSystem ? <Loader2 className="w-5 h-5 mr-3 animate-spin" /> : <Save className="w-5 h-5 mr-3" />}
-                                {systemSaved ? 'GUARDADO' : savingSystem ? 'GUARDANDO...' : 'ACTUALIZAR SISTEMA'}
-                            </Button>
-                        </form>
-                    </CardContent>
-                </Card>
-            </div>
+                  </div>
+                  
+                  <Button 
+                    type="submit"
+                    disabled={savingSystem}
+                    className={`w-full h-11 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-xs cursor-pointer ${
+                      systemSaved 
+                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white' 
+                        : 'bg-purple-700 hover:bg-purple-800 text-white'
+                    }`}
+                  >
+                    {systemSaved ? (
+                      <>
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        Parámetros Guardados
+                      </>
+                    ) : savingSystem ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Guardando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4 mr-2" />
+                        Actualizar Sistema
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
 
-            {/* Main Content Column */}
-            <div className="lg:col-span-8 space-y-10">
-                <Card className="rounded-[3rem] border-none bg-white shadow-2xl shadow-slate-200 overflow-hidden relative">
-                    <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                        <CreditCard className="w-64 h-64 text-slate-900 rotate-12" />
+          </div>
+
+          {/* Right Column (8 cols): Recaudación / Bank Accounts */}
+          <div className="lg:col-span-8">
+            <Card className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+              <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center gap-3.5 bg-slate-50/70">
+                <div className="p-2.5 bg-blue-100 text-blue-700 rounded-xl">
+                  <Wallet className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold text-slate-900 leading-tight">
+                    Cuentas Receptoras de Pagos
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Cuentas bancarias oficiales donde los pacientes reportan sus transferencias y pagos móviles
+                  </p>
+                </div>
+              </div>
+
+              <CardContent className="p-5 sm:p-8 space-y-6">
+                
+                {/* 1. Transferencia Bancaria Nacional (Bs.) */}
+                <div className="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/40 space-y-4">
+                  <div className="flex items-center gap-2.5 text-blue-700 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200/60">
+                    <div className="p-1.5 bg-blue-100 rounded-lg">
+                      <Landmark className="w-4 h-4" />
+                    </div>
+                    <span>Transferencia Bancaria Nacional (Bs.)</span>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <BankSelectField 
+                      label="Banco" 
+                      value={formData.bank_id} 
+                      banks={banks}
+                      onChange={(id: string, name: string) => setFormData(p => ({...p, bank_id: id, bank_name: name}))} 
+                    />
+                    <FormField 
+                      label="Número de Cuenta (20 dígitos)" 
+                      value={formData.bank_account_number} 
+                      onChange={handleInputChange('bank_account_number')} 
+                      placeholder="0102 0000 00 0000000000"
+                    />
+                    <FormField 
+                      label="Titular de la Cuenta" 
+                      value={formData.bank_account_holder} 
+                      onChange={handleInputChange('bank_account_holder')} 
+                      placeholder="Nombre de la empresa o titular"
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <FormField 
+                        label="Cédula / RIF" 
+                        value={formData.bank_document_id} 
+                        onChange={handleInputChange('bank_document_id')} 
+                        placeholder="J-12345678-0"
+                      />
+                      <FormField 
+                        label="Tipo de Cuenta" 
+                        value={formData.bank_account_type} 
+                        onChange={handleInputChange('bank_account_type')} 
+                        placeholder="Corriente"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Grid de Pago Móvil y Zelle */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  
+                  {/* Pago Móvil */}
+                  <div className="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/40 space-y-4">
+                    <div className="flex items-center gap-2.5 text-blue-700 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200/60">
+                      <div className="p-1.5 bg-blue-100 rounded-lg">
+                        <Smartphone className="w-4 h-4" />
+                      </div>
+                      <span>Pago Móvil (Bs.)</span>
                     </div>
 
-                    <CardContent className="p-12 space-y-12 relative z-10">
-                        
-                        <div className="flex items-center gap-5">
-                            <div className="p-4 bg-blue-600 rounded-[1.5rem] shadow-xl shadow-blue-500/20">
-                                <Wallet className="w-8 h-8 text-white" />
-                            </div>
-                            <div>
-                                <h2 className="text-3xl font-black text-slate-900 tracking-tighter uppercase leading-none">Métodos de Recaudación</h2>
-                                <p className="text-slate-500 font-medium mt-1">Configura cómo deseas percibir los ingresos del sistema</p>
-                            </div>
-                        </div>
+                    <div className="space-y-3.5">
+                      <BankSelectField 
+                        label="Banco Emisor/Receptor" 
+                        value={formData.pago_movil_bank_id} 
+                        banks={banks}
+                        onChange={(id: string, name: string) => setFormData(p => ({...p, pago_movil_bank_id: id, pago_movil_bank: name}))} 
+                      />
+                      <FormField 
+                        label="Teléfono Afiliado" 
+                        value={formData.pago_movil_phone} 
+                        onChange={handleInputChange('pago_movil_phone')} 
+                        placeholder="0412 000 0000"
+                      />
+                      <FormField 
+                        label="Cédula de Identidad / RIF" 
+                        value={formData.pago_movil_document_id} 
+                        onChange={handleInputChange('pago_movil_document_id')} 
+                        placeholder="V-12345678"
+                      />
+                    </div>
+                  </div>
 
-                        {/* Transferencia Section */}
-                        <div className="space-y-8 bg-slate-50/50 backdrop-blur-sm p-10 rounded-[2.5rem] border border-slate-100">
-                            <div className="flex items-center gap-4 text-blue-600">
-                                <div className="p-2 bg-blue-100 rounded-xl">
-                                    <Landmark className="w-4 h-4" />
-                                </div>
-                                <span className="text-[10px] font-black uppercase tracking-[0.3em]">Transferencia Bancaria (Bs.)</span>
-                            </div>
-                            <div className="grid md:grid-cols-2 gap-6">
-                                <BankSelect 
-                                    label="Banco" 
-                                    value={formData.bank_id} 
-                                    banks={banks}
-                                    onChange={(id: string, name: string) => setFormData(p => ({...p, bank_id: id, bank_name: name}))} 
-                                />
-                                <InputField label="Cuenta Bancaria (20 dígitos)" value={formData.bank_account_number} onChange={handleInputChange('bank_account_number')} />
-                                <InputField label="Titular de la Cuenta" value={formData.bank_account_holder} onChange={handleInputChange('bank_account_holder')} />
-                                <div className="grid grid-cols-2 gap-4">
-                                    <InputField label="Cédula/RIF" value={formData.bank_document_id} onChange={handleInputChange('bank_document_id')} />
-                                    <InputField label="Tipo de Cuenta" value={formData.bank_account_type} onChange={handleInputChange('bank_account_type')} placeholder="CORRIENTE" />
-                                </div>
-                            </div>
-                        </div>
+                  {/* Zelle */}
+                  <div className="p-5 rounded-2xl border border-slate-200/80 bg-slate-50/40 space-y-4">
+                    <div className="flex items-center gap-2.5 text-purple-700 font-bold text-xs uppercase tracking-wider pb-2 border-b border-slate-200/60">
+                      <div className="p-1.5 bg-purple-100 rounded-lg">
+                        <CreditCard className="w-4 h-4" />
+                      </div>
+                      <span>Zelle (USD)</span>
+                    </div>
 
-                        {/* Two Columns for PM and Zelle */}
-                        <div className="grid md:grid-cols-2 gap-8">
-                            {/* Pago Movil */}
-                            <div className="space-y-8 bg-emerald-50/50 backdrop-blur-sm p-10 rounded-[2.5rem] border border-emerald-100">
-                                <div className="flex items-center gap-4 text-emerald-600">
-                                    <div className="p-2 bg-emerald-100 rounded-xl">
-                                        <Send className="w-4 h-4" />
-                                    </div>
-                                    <span className="text-[10px] font-black uppercase tracking-[0.3em]">Pago Móvil</span>
-                                </div>
-                                <div className="space-y-6">
-                                    <BankSelect 
-                                        label="Banco" 
-                                        value={formData.pago_movil_bank_id} 
-                                        banks={banks}
-                                        onChange={(id: string, name: string) => setFormData(p => ({...p, pago_movil_bank_id: id, pago_movil_bank: name}))} 
-                                    />
-                                    <InputField label="Teléfono Receptor" value={formData.pago_movil_phone} onChange={handleInputChange('pago_movil_phone')} />
-                                    <InputField label="Cédula de Identidad" value={formData.pago_movil_document_id} onChange={handleInputChange('pago_movil_document_id')} />
-                                </div>
-                            </div>
+                    <div className="space-y-3.5">
+                      <FormField 
+                        label="Correo Electrónico Zelle" 
+                        value={formData.zelle_email} 
+                        onChange={handleInputChange('zelle_email')} 
+                        type="email" 
+                        placeholder="pagos@vilsalud.com"
+                      />
+                      <FormField 
+                        label="Nombre del Titular" 
+                        value={formData.zelle_holder} 
+                        onChange={handleInputChange('zelle_holder')} 
+                        placeholder="Nombre registrado en Zelle"
+                      />
+                    </div>
+                  </div>
 
-                            {/* Zelle */}
-                            <div className="space-y-8 bg-purple-50/50 backdrop-blur-sm p-10 rounded-[2.5rem] border border-purple-100">
-                                <div className="flex items-center gap-4 text-purple-600">
-                                    <div className="p-2 bg-purple-100 rounded-xl">
-                                        <CreditCard className="w-4 h-4" />
-                                    </div>
-                                    <span className="text-[10px] font-black uppercase tracking-[0.3em]">Zelle (Dólares)</span>
-                                </div>
-                                <div className="space-y-6">
-                                    <InputField label="Email Zelle" value={formData.zelle_email} onChange={handleInputChange('zelle_email')} type="email" placeholder="example@zelle.com" />
-                                    <InputField label="Nombre del Titular" value={formData.zelle_holder} onChange={handleInputChange('zelle_holder')} />
-                                </div>
-                            </div>
-                        </div>
+                </div>
 
-                        <div className="pt-8 border-t border-slate-50">
-                            <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center justify-center gap-2">
-                                <CheckCircle className="w-3 h-3 text-emerald-500" /> Todos los datos de pago se manejan bajo protocolos de seguridad PCI
-                            </p>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                {/* Footer Security Note */}
+                <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Datos de recaudación oficiales y validados en el sistema</span>
+                  </div>
+                  <Button 
+                    onClick={handleSubmit} 
+                    disabled={saving}
+                    className="w-full sm:w-auto h-10 px-5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-xs cursor-pointer"
+                  >
+                    {saving ? 'Guardando...' : 'Guardar Cuentas'}
+                  </Button>
+                </div>
+
+              </CardContent>
+            </Card>
+          </div>
+
         </div>
+
+        {/* Hidden File Input for Avatar */}
         <input 
-            type="file" 
-            ref={fileInputRef} 
-            onChange={handleFileChange} 
-            accept="image/*" 
-            className="hidden" 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={handleFileChange} 
+          accept="image/*" 
+          className="hidden" 
         />
       </div>
     </DashboardLayout>
