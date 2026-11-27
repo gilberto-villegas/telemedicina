@@ -6,7 +6,7 @@ import {
   Heart, Brain, Baby, Eye, Bone, Microscope,
   CheckCircle, Star, ChevronRight, Phone, MessageCircle,
   Users, Calendar, Award, ArrowRight, Zap, Globe, ChevronLeft,
-  Sparkles, Activity, Bot, Cpu, Play, Volume2, Mic, MicOff,
+  Activity, Play, Volume2, Mic, MicOff,
   Radio, Send, ShieldCheck, Check
 } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
@@ -44,14 +44,14 @@ function useVisible() {
   return { ref, visible };
 }
 
-/* ---- Stat card ---- */
+/* ---- Stat card (Image 5 with scale hover) ---- */
 function StatCard({ value, label, suffix = '' }: { value: number; label: string; suffix?: string }) {
   const { ref, visible } = useVisible();
   const { count, setStarted } = useCountUp(value);
   useEffect(() => { if (visible) setStarted(true); }, [visible]);
 
   return (
-    <div ref={ref} className={`text-center p-8 rounded-3xl bg-slate-900/60 backdrop-blur-xl border border-white/10 shadow-2xl transition-all duration-700 hover:border-blue-500/40 hover:bg-slate-900/80 ${visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+    <div ref={ref} className={`text-center p-8 rounded-3xl bg-slate-900/60 backdrop-blur-xl border border-white/10 shadow-2xl transition-all duration-300 hover:border-blue-500/40 hover:bg-slate-900/80 hover:scale-105 hover:-translate-y-1.5 hover:shadow-blue-500/20 cursor-pointer ${visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
       <div className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-white to-purple-300 mb-2 tracking-tight tabular-nums">{count.toLocaleString()}{suffix}</div>
       <div className="text-blue-300/80 text-xs font-bold tracking-widest uppercase">{label}</div>
     </div>
@@ -165,13 +165,13 @@ const marqueeDoctors = [
 /* ---- Live Activity Feed Notifications ---- */
 const liveActivities = [
   { text: 'Dra. Glennys Villegas emitió récipe con firma electrónica', time: 'Hace 2 min', city: 'Caracas', icon: ShieldCheck, color: 'text-emerald-400' },
-  { text: 'IA VilSalud completó triaje de síntomas con 99% de precisión', time: 'Hace 3 min', city: 'Zulia', icon: Bot, color: 'text-purple-400' },
+  { text: 'Triaje médico completado con 99% de precisión clínica', time: 'Hace 3 min', city: 'Zulia', icon: Activity, color: 'text-purple-400' },
   { text: 'Dr. Carlos Pérez inició videoconsulta de Cardiología HD', time: 'En vivo', city: 'Valencia', icon: Radio, color: 'text-cyan-400' },
   { text: 'Nuevo paciente agendó consulta pediátrica con éxito', time: 'Hace 5 min', city: 'Barquisimeto', icon: Calendar, color: 'text-amber-400' },
   { text: 'Pago Móvil verificado y confirmado al instante', time: 'Hace 7 min', city: 'San Cristóbal', icon: CheckCircle, color: 'text-emerald-400' },
 ];
 
-/* ---- Symptom Quick Presets for IA ---- */
+/* ---- Symptom Quick Presets ---- */
 const symptomPresets = [
   { id: 'head', label: 'Cefalea y visión borrosa', query: 'Dolor de cabeza punzante recurrente con sensibilidad a la luz y visión borrosa' },
   { id: 'child', label: 'Fiebre alta en infante', query: 'Fiebre de 38.5 en infante con tos constante y decaimiento general' },
@@ -180,7 +180,7 @@ const symptomPresets = [
   { id: 'general', label: 'Malestar general y garganta', query: 'Dolor severo de garganta con dificultad para tragar y escalofríos' },
 ];
 
-/* ---- Mock AI Diagnosis Knowledge ---- */
+/* ---- Mock Clinical Triage Knowledge ---- */
 const mockAiDiagnoses: Record<string, any> = {
   head: {
     specialty: 'Neurología Clínica',
@@ -229,18 +229,18 @@ const mockAiDiagnoses: Record<string, any> = {
   }
 };
 
-/* ---- Steps ---- */
+/* ---- Steps (Image 2) ---- */
 const steps = [
-  { num: '01', icon: Users,     title: 'Crea tu cuenta',         desc: 'Regístrate en minutos. Proceso 100% digital, seguro y encriptado.' },
-  { num: '02', icon: Bot,       title: 'Triaje con IA',          desc: 'Nuestra inteligencia artificial analiza tus síntomas y te asigna el especialista adecuado.' },
-  { num: '03', icon: Video,     title: 'Consulta en Video HD',   desc: 'Conéctate sin esperas desde tu celular, tablet o PC con audio y video cristalino.' },
+  { num: '01', icon: Users,       title: 'Crea tu cuenta',         desc: 'Regístrate en minutos. Proceso 100% digital, seguro y encriptado.' },
+  { num: '02', icon: Stethoscope, title: 'Triaje Médico',          desc: 'Nuestro sistema clínico evalúa tus síntomas y te orienta hacia el especialista adecuado.' },
+  { num: '03', icon: Video,       title: 'Consulta en Video HD',   desc: 'Conéctate sin esperas desde tu celular, tablet o PC con audio y video cristalino.' },
   { num: '04', icon: FileText,  title: 'Récipe Digital con QR',  desc: 'Recibe al instante tu receta médica legalmente firmada y descargable.' },
 ];
 
-/* ---- Testimonials ---- */
+/* ---- Testimonials (Image 1) ---- */
 const testimonials = [
-  { name: 'María González',      role: 'Paciente en Caracas',      text: 'Increíble plataforma. Hice el triaje con IA, me sugirió al cardiólogo y a los 10 minutos ya estaba en consulta con el Dr. Pérez. Todo desde mi sala.', stars: 5 },
-  { name: 'Dr. Carlos Pérez',    role: 'Médico Cardiólogo',        text: 'La calidad del video y el asistente de IA para transcripción clínica nos ahorran un 40% del tiempo de redacción. La mejor plataforma médica en Venezuela.', stars: 5 },
+  { name: 'María González',      role: 'Paciente en Caracas',      text: 'Increíble plataforma. Hice el triaje médico en la web, me sugirió al cardiólogo y a los 10 minutos ya estaba en consulta con el Dr. Pérez. Todo desde mi sala.', stars: 5 },
+  { name: 'Dr. Carlos Pérez',    role: 'Médico Cardiólogo',        text: 'La calidad del video y las herramientas de transcripción y ficha digital nos ahorran un 40% del tiempo de redacción. La mejor plataforma médica en Venezuela.', stars: 5 },
   { name: 'Ana Ramírez',         role: 'Paciente en Maracaibo',    text: 'Mis hijos pudieron ver a la pediatra un domingo por la noche sin tener que correr a una clínica. Rápido, cómodo y muy profesional.', stars: 5 },
 ];
 
@@ -418,10 +418,10 @@ export default function Home() {
         {/* Foreground Content */}
         <div className="container mx-auto px-4 sm:px-6 relative z-20 pt-24 pb-12 flex flex-col justify-between h-full">
           <div className="my-auto max-w-3xl">
-            {/* Top Badge con IA */}
+            {/* Top Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white text-xs font-bold uppercase tracking-wider mb-6 border border-white/20 backdrop-blur-xl shadow-lg">
-              <Sparkles className="h-4 w-4 text-purple-400 animate-pulse" />
-              <span>Plataforma Médica con IA Integrada</span>
+              <ShieldCheck className="h-4 w-4 text-purple-400" />
+              <span>Plataforma Médica Digital Certificada</span>
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               <span className="text-blue-300 font-semibold normal-case">Venezuela 2026</span>
             </div>
@@ -432,19 +432,19 @@ export default function Home() {
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400">
                 Alta Precisión
               </span> <br />
-              potenciada por IA
+              al alcance de todos
             </h1>
 
             {/* Description */}
             <p className="text-lg sm:text-xl text-slate-300 leading-relaxed max-w-xl font-normal drop-shadow-sm mb-8">
-              Videoconsultas HD inmediatas, recetas electrónicas con código QR y triaje inteligente impulsado por algoritmos clínicos certificados.
+              Videoconsultas HD inmediatas, recetas electrónicas con código QR y triaje clínico orientado por especialistas certificados.
             </p>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <Link to="/auth/register?type=patient">
                 <button className="group flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-extrabold text-lg shadow-xl shadow-blue-600/30 hover:scale-105 transition-all duration-300 w-full sm:w-auto border border-white/20">
-                  <Sparkles className="h-5 w-5 text-yellow-300" />
+                  <Stethoscope className="h-5 w-5 text-white" />
                   Iniciar Consulta Ahora
                   <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </button>
@@ -453,8 +453,8 @@ export default function Home() {
                 onClick={() => aiSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
                 className="flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 font-bold text-lg border border-white/20 backdrop-blur-xl shadow-lg transition-all duration-300 hover:scale-105 w-full sm:w-auto cursor-pointer"
               >
-                <Bot className="h-5 w-5 text-purple-400" />
-                Probar Triaje con IA
+                <Activity className="h-5 w-5 text-purple-400" />
+                Orientación Médica en Línea
               </button>
             </div>
 
@@ -561,41 +561,41 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── SECCIÓN ESTELAR VILSALUD IA: TRIAJE Y DIAGNÓSTICO INTELIGENTE ─── */}
+      {/* ─── SECCIÓN CLÍNICA: TRIAJE Y EVALUACIÓN DE SÍNTOMAS ─── */}
       <section ref={aiSectionRef} className="py-28 relative z-10 overflow-hidden bg-gradient-to-b from-slate-950 via-[#0d1326] to-[#070b14] border-b border-white/10">
-        {/* Glows de ambientación IA */}
+        {/* Glows de ambientación */}
         <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[160px] pointer-events-none" />
         <div className="absolute bottom-10 right-1/4 w-[400px] h-[400px] bg-blue-600/20 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider mb-4 shadow-sm">
-              <Sparkles className="h-4 w-4 text-purple-400 animate-spin" style={{ animationDuration: '6s' }} />
-              Inteligencia Artificial Clínica 2026
+              <Activity className="h-4 w-4 text-purple-400" />
+              Orientación y Triaje Clínico Digital
             </div>
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-tight">
-              Triaje Inteligente con <br />
+              Triaje y Evaluación con <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-indigo-300 to-cyan-400">
-                VilSalud IA
+                VilSalud Clínico
               </span>
             </h2>
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
-              Describe tus molestias o selecciona un caso típico. Nuestra red neural clínica analiza correlaciones y te sugiere el especialista y prioridad médica en milisegundos.
+              Describe tus molestias o selecciona un caso frecuente. Nuestro sistema de evaluación clínica analiza correlaciones y te orienta hacia el especialista y prioridad médica adecuada.
             </p>
           </div>
 
-          {/* Interactive AI Terminal / Symptom Box */}
+          {/* Interactive Clinical Terminal / Symptom Box */}
           <div className="max-w-4xl mx-auto rounded-3xl bg-slate-900/90 border border-white/15 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl shadow-purple-950/40 relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
               <div className="flex items-center gap-2.5">
                 <div className="h-3 w-3 rounded-full bg-rose-500/80" />
                 <div className="h-3 w-3 rounded-full bg-amber-500/80" />
                 <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-                <span className="text-xs text-slate-400 font-mono ml-2">vilsalud-ai-clinical-triage.engine</span>
+                <span className="text-xs text-slate-400 font-mono ml-2">vilsalud-clinical-triage.system</span>
               </div>
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                Red Neuronal Activa
+                Sistema de Evaluación Activo
               </div>
             </div>
 
@@ -608,7 +608,7 @@ export default function Home() {
                   onClick={() => handleRunAiTriage(preset.query)}
                   className="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-purple-600/20 text-slate-300 hover:text-white border border-white/10 hover:border-purple-400/50 text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5"
                 >
-                  <Bot className="h-3.5 w-3.5 text-purple-400" />
+                  <Activity className="h-3.5 w-3.5 text-purple-400" />
                   {preset.label}
                 </button>
               ))}
@@ -633,23 +633,23 @@ export default function Home() {
               >
                 {isAnalyzingAi ? (
                   <>
-                    <Cpu className="h-4 w-4 animate-spin" />
-                    <span>Analizando con IA...</span>
+                    <Activity className="h-4 w-4 animate-spin" />
+                    <span>Evaluando síntomas...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4 text-yellow-300" />
-                    <span>Analizar con IA</span>
+                    <Stethoscope className="h-4 w-4 text-cyan-300" />
+                    <span>Evaluar Síntomas</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* AI Result Card */}
+            {/* Clinical Result Card */}
             {isAnalyzingAi ? (
               <div className="p-8 rounded-2xl bg-slate-950/60 border border-purple-500/30 flex flex-col items-center justify-center text-center animate-pulse">
                 <div className="h-12 w-12 rounded-2xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center mb-4">
-                  <Cpu className="h-6 w-6 text-purple-400 animate-spin" />
+                  <Activity className="h-6 w-6 text-purple-400 animate-spin" />
                 </div>
                 <h4 className="text-base font-bold text-white mb-1">Consultando Base de Conocimiento Clínico</h4>
                 <p className="text-xs text-slate-400">Verificando algoritmos de urgencia y correlación sintomática...</p>
@@ -697,33 +697,33 @@ export default function Home() {
             ) : null}
           </div>
 
-          {/* 3 AI Pillars */}
+          {/* 3 Clinical Pillars */}
           <div className="grid md:grid-cols-3 gap-6 mt-16">
-            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-purple-500/40 transition-all hover:bg-slate-900/80 group">
+            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-purple-500/40 transition-all duration-300 hover:bg-slate-900/80 hover:scale-105 hover:-translate-y-1.5 cursor-pointer group shadow-xl">
               <div className="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <Bot className="h-6 w-6 text-purple-400" />
+                <Stethoscope className="h-6 w-6 text-purple-400" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Triaje Neural 24/7</h3>
+              <h3 className="text-xl font-bold text-white mb-2">Triaje Médico 24/7</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Algoritmos validados con protocolos de emergencia que priorizan citas según severidad de síntomas.
+                Protocolos validados de atención primaria que priorizan citas según la severidad de los síntomas.
               </p>
             </div>
-            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-blue-500/40 transition-all hover:bg-slate-900/80 group">
+            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-blue-500/40 transition-all duration-300 hover:bg-slate-900/80 hover:scale-105 hover:-translate-y-1.5 cursor-pointer group shadow-xl">
               <div className="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <FileText className="h-6 w-6 text-blue-400" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Resumen Clínico con IA</h3>
+              <h3 className="text-xl font-bold text-white mb-2">Historias Clínicas Digitales</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Transcripción y estructuración automática de la consulta en historias clínicas HL7 estandarizadas.
+                Estructuración inmediata y segura de la consulta en historias clínicas HL7 estandarizadas y descargables.
               </p>
             </div>
-            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-cyan-500/40 transition-all hover:bg-slate-900/80 group">
+            <div className="p-8 rounded-3xl bg-slate-900/60 border border-white/10 backdrop-blur-xl hover:border-cyan-500/40 transition-all duration-300 hover:bg-slate-900/80 hover:scale-105 hover:-translate-y-1.5 cursor-pointer group shadow-xl">
               <div className="w-12 h-12 rounded-2xl bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <ShieldCheck className="h-6 w-6 text-cyan-400" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Alertas Farmacológicas</h3>
+              <h3 className="text-xl font-bold text-white mb-2">Farmacovigilancia y Seguridad</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Verificación inteligente en tiempo real de contraindicaciones y dosis al momento de generar el récipe.
+                Verificación clínica en tiempo real de contraindicaciones y posología al momento de emitir tu récipe digital.
               </p>
             </div>
           </div>
@@ -744,7 +744,7 @@ export default function Home() {
               </span>
             </h2>
             <p className="text-slate-300 text-base sm:text-lg mt-4 leading-relaxed font-normal">
-              Conexión bidireccional de baja latencia con monitoreo biométrico y soporte de IA en vivo durante la llamada.
+              Conexión bidireccional de baja latencia con monitoreo biométrico y soporte clínico en vivo durante la llamada.
             </p>
           </div>
 
@@ -827,12 +827,12 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* AI Live Transcription Ticker at Bottom of Video */}
+              {/* Live Clinical Transcription Ticker at Bottom of Video */}
               <div className="absolute bottom-24 left-6 right-40 sm:right-56 z-20 p-3 rounded-2xl bg-slate-950/85 backdrop-blur-xl border border-white/20 text-xs text-white shadow-xl flex items-start gap-2.5">
-                <Bot className="h-4 w-4 text-purple-400 shrink-0 mt-0.5 animate-pulse" />
+                <Activity className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5 animate-pulse" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300">Asistente IA en Vivo</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Asistente Clínico en Vivo</span>
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   </div>
                   <p className="text-slate-200 line-clamp-2 italic">{aiTranscriptionText}</p>
@@ -913,7 +913,7 @@ export default function Home() {
             {carouselDoctors.map((doc) => (
               <div
                 key={doc.id}
-                className="snap-start shrink-0 w-[280px] sm:w-[320px] bg-slate-900/80 rounded-3xl p-6 border border-white/10 shadow-xl hover:border-purple-500/50 hover:bg-slate-900 transition-all duration-300 flex flex-col items-center text-center group"
+                className="snap-start shrink-0 w-[280px] sm:w-[320px] bg-slate-900/80 rounded-3xl p-6 border border-white/10 shadow-xl hover:border-purple-500/50 hover:bg-slate-900 hover:scale-105 hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center group cursor-pointer"
               >
                 <div className="w-28 h-28 rounded-2xl bg-slate-800 overflow-hidden mb-4 shadow-md border-2 border-white/20 group-hover:border-purple-400 transition-all flex items-center justify-center shrink-0">
                   {doc.avatar_url ? (
@@ -964,7 +964,7 @@ export default function Home() {
                 <div
                   key={label}
                   onClick={() => openSpecialtyModal(name)}
-                  className="bg-slate-900/60 rounded-3xl p-7 border border-white/10 hover:border-purple-500/50 hover:bg-slate-900 transition-all duration-300 cursor-pointer flex flex-col justify-between group shadow-xl"
+                  className="bg-slate-900/60 rounded-3xl p-7 border border-white/10 hover:border-purple-500/50 hover:bg-slate-900 hover:scale-105 hover:-translate-y-1.5 transition-all duration-300 cursor-pointer flex flex-col justify-between group shadow-xl"
                 >
                   <div className="flex items-start gap-5">
                     <div className={`w-14 h-14 rounded-2xl ${color} border flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-xs`}>
@@ -1015,7 +1015,7 @@ export default function Home() {
                   className={`relative z-10 text-center group ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} transition-all duration-700`}
                   style={{ transitionDelay: `${i * 120}ms` }}
                 >
-                  <div className="bg-slate-900/80 rounded-3xl p-8 border border-white/10 shadow-xl hover:border-purple-500/40 hover:bg-slate-900 transition-all duration-300 h-full flex flex-col items-center">
+                  <div className="bg-slate-900/80 rounded-3xl p-8 border border-white/10 shadow-xl hover:border-purple-500/40 hover:bg-slate-900 hover:scale-105 hover:-translate-y-1.5 transition-all duration-300 h-full flex flex-col items-center cursor-pointer">
                     <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-600/30 mb-6 group-hover:scale-110 transition-transform relative">
                       <Icon className="h-7 w-7 text-white" />
                       <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-slate-950 border border-white/30 shadow-md flex items-center justify-center text-[10px] font-black text-purple-300">
@@ -1068,7 +1068,7 @@ export default function Home() {
                 <div
                   key={name}
                   ref={ref}
-                  className={`bg-slate-900/70 rounded-3xl p-8 border border-white/10 shadow-xl hover:border-purple-500/40 hover:bg-slate-900 transition-all duration-300 relative flex flex-col justify-between ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
+                  className={`bg-slate-900/70 rounded-3xl p-8 border border-white/10 shadow-xl hover:border-purple-500/40 hover:bg-slate-900 hover:scale-105 hover:-translate-y-1.5 transition-all duration-300 relative flex flex-col justify-between cursor-pointer ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}
                   style={{ transitionDelay: `${i * 120}ms` }}
                 >
                   <p className="text-sm text-slate-300 leading-relaxed mb-6 font-normal">"{text}"</p>
@@ -1111,7 +1111,6 @@ export default function Home() {
             <div className="flex justify-center">
               <Link to="/auth/register?type=patient">
                 <button className="flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold text-lg rounded-2xl transition-all duration-300 shadow-2xl hover:scale-105 cursor-pointer border border-white/20">
-                  <Sparkles className="h-5 w-5 text-yellow-300" />
                   Empezar Consulta Gratis
                   <ArrowRight className="h-5 w-5 text-white" />
                 </button>
