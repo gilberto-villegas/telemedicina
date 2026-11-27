@@ -119,7 +119,7 @@ export function DashboardLayout({ children, user, hideNavigation = false }: Dash
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col w-full max-w-full overflow-x-hidden">
+    <div className="min-h-screen bg-slate-50 flex flex-col w-full max-w-full">
       {/* Mobile sidebar */}
       <div className={`fixed inset-0 z-50 lg:hidden ${sidebarOpen ? '' : 'hidden'}`}>
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
@@ -211,9 +211,9 @@ export function DashboardLayout({ children, user, hideNavigation = false }: Dash
       )}
 
       {/* Main content */}
-      <div className={!showSidebar ? 'relative w-full flex-1 min-w-0 overflow-x-hidden' : 'lg:pl-64 flex-1 flex flex-col min-w-0 w-full max-w-full overflow-x-hidden'}>
+      <div className={!showSidebar ? 'relative w-full flex-1 min-w-0' : 'lg:pl-64 flex-1 flex flex-col min-w-0 w-full max-w-full'}>
         {/* Top bar */}
-        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs w-full max-w-full">
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs w-full">
           <div className="px-4 sm:px-6 lg:px-8 w-full max-w-full">
             <div className="flex items-center justify-between h-16 w-full">
               {showSidebar && (

@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use App\Mail\ResetPasswordMail;
+use App\Models\Notification;
+use App\Notifications\WelcomeNotification;
 use Carbon\Carbon;
 function getAppUrl() {
     if (request()->header('x-original-host')) {
@@ -77,6 +79,23 @@ class AuthController extends Controller
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
+
+        // Enviar correo de bienvenida y notificación interna en el sistema
+        try {
+            Notification::create([
+                'user_id' => $user->id,
+                'type' => 'welcome',
+                'title' => '¡Bienvenido a VilSalud!',
+                'message' => 'Tu cuenta ha sido creada exitosamente. Explora los servicios y gestiona tu salud con nosotros.',
+                'data' => ['user_id' => $user->id, 'type' => $user->type],
+                'channels' => ['email', 'database'],
+                'sent_at' => now(),
+            ]);
+
+            $user->notify(new WelcomeNotification($user));
+        } catch (\Exception $e) {
+            \Log::warning('Error enviando notificación/correo de bienvenida: ' . $e->getMessage());
+        }
 
         return response()->json([
             'message' => 'Usuario registrado exitosamente',
