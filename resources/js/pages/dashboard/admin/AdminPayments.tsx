@@ -249,43 +249,73 @@ export default function AdminPayments() {
 
         {/* History table */}
         <div className="space-y-6 mt-16">
-          <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter px-2">Historial Completo</h2>
-          <div className="bg-white/70 backdrop-blur-xl rounded-[3rem] border border-white shadow-xl shadow-slate-200/50 overflow-hidden">
-            <div className="overflow-x-auto">
+          <h2 className="text-2xl font-black text-slate-900 tracking-tight px-2">Historial Completo</h2>
+          <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            {/* Vista Móvil (Tarjetas de Pagos Históricos) */}
+            <div className="grid grid-cols-1 gap-3 p-3 md:hidden">
+              {history.length === 0 ? (
+                <div className="p-12 text-center text-slate-500 font-bold">Sin registros históricos</div>
+              ) : (
+                paginatedHistory.map((payment) => (
+                  <div key={payment.id} className="bg-white rounded-xl border border-slate-200/80 p-4 space-y-2.5 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-900 text-sm">{payment.user.first_name} {payment.user.last_name}</span>
+                      <StatusPill name={payment.status.name} label={payment.status.label} />
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-slate-600">
+                      <span>{format(new Date(payment.created_at), 'dd MMM yyyy', { locale: es })}</span>
+                      <span className="font-bold text-blue-700 text-sm">${payment.amount_usd} USD</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                      <span className="text-[11px] text-slate-500">~ {Number(payment.amount_ves).toLocaleString('es-VE')} Bs</span>
+                      <button 
+                        onClick={() => openDetails(payment)}
+                        className="text-blue-700 font-bold hover:underline flex items-center gap-1"
+                      >
+                        <Eye className="h-3.5 w-3.5" /> Ver detalle
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Vista Desktop (Tabla) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="bg-slate-50/50 border-b border-slate-100">
-                    <th className="px-8 py-6 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Fecha</th>
-                    <th className="px-8 py-6 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Paciente</th>
-                    <th className="px-8 py-6 text-left text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Monto</th>
-                    <th className="px-8 py-6 text-right text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Estado</th>
-                    <th className="px-8 py-6 text-right text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Acción</th>
+                  <tr className="bg-slate-50/70 border-b border-slate-100">
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 tracking-wide">Fecha</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 tracking-wide">Paciente</th>
+                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-700 tracking-wide">Monto</th>
+                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-700 tracking-wide">Estado</th>
+                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-700 tracking-wide">Acción</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-100">
                   {history.length === 0 ? (
-                    <tr><td colSpan={5} className="px-8 py-20 text-center text-slate-400 font-bold uppercase tracking-widest">Sin registros históricos</td></tr>
+                    <tr><td colSpan={5} className="px-6 py-16 text-center text-slate-500 font-bold tracking-wide">Sin registros históricos</td></tr>
                   ) : paginatedHistory.map((payment) => (
-                    <tr key={payment.id} className="group hover:bg-slate-50/50 transition-colors">
-                      <td className="px-8 py-6">
-                        <span className="text-sm font-bold text-slate-600 uppercase italic">{format(new Date(payment.created_at), 'dd MMM yyyy', { locale: es })}</span>
+                    <tr key={payment.id} className="group hover:bg-slate-50/70 transition-colors">
+                      <td className="px-6 py-4">
+                        <span className="text-xs font-semibold text-slate-600">{format(new Date(payment.created_at), 'dd MMM yyyy', { locale: es })}</span>
                       </td>
-                      <td className="px-8 py-6">
-                        <div className="font-black text-slate-900 uppercase text-xs">{payment.user.first_name} {payment.user.last_name}</div>
+                      <td className="px-6 py-4">
+                        <div className="font-bold text-slate-900 text-sm">{payment.user.first_name} {payment.user.last_name}</div>
                       </td>
-                      <td className="px-8 py-6">
-                        <div className="font-black text-blue-600">${payment.amount_usd}</div>
-                        <div className="text-[10px] font-bold text-slate-400 tracking-tight">~ {Number(payment.amount_ves).toLocaleString('es-VE')} BS</div>
+                      <td className="px-6 py-4">
+                        <div className="font-bold text-blue-700 text-sm">${payment.amount_usd}</div>
+                        <div className="text-[11px] font-medium text-slate-500">~ {Number(payment.amount_ves).toLocaleString('es-VE')} BS</div>
                       </td>
-                      <td className="px-8 py-6 text-right">
+                      <td className="px-6 py-4 text-right">
                         <StatusPill name={payment.status.name} label={payment.status.label} />
                       </td>
-                      <td className="px-8 py-6 text-right">
+                      <td className="px-6 py-4 text-right">
                         <button 
                           onClick={() => openDetails(payment)}
-                          className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-blue-600 transition-colors"
+                          className="p-1.5 hover:bg-slate-100 rounded-lg text-slate-500 hover:text-blue-700 transition-colors"
                         >
-                          <Eye className="h-5 w-5" />
+                          <Eye className="h-4 w-4" />
                         </button>
                       </td>
                     </tr>

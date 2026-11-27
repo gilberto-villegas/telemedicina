@@ -116,10 +116,10 @@ export default function AdminDashboard() {
                 <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm">
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
                         <div className="space-y-1.5">
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold tracking-wide">
                                 Panel de Control Administrativo
                             </div>
-                            <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight uppercase">
+                            <h1 className="text-2xl sm:text-3xl font-black text-white leading-tight tracking-wide">
                                 Bienvenido, Administrador
                             </h1>
                             <p className="text-blue-100 text-xs sm:text-sm max-w-xl font-normal">
@@ -131,7 +131,7 @@ export default function AdminDashboard() {
                         <div className="flex-shrink-0">
                             <Button 
                                 onClick={copyRegistrationLink}
-                                className={`w-full md:w-auto h-10 px-4 rounded-xl font-bold text-xs tracking-wider transition-all uppercase shadow-sm ${
+                                className={`w-full md:w-auto h-10 px-4 rounded-xl font-bold text-xs tracking-wide transition-all shadow-sm ${
                                     copied 
                                     ? 'bg-emerald-500 hover:bg-emerald-600 text-white' 
                                     : 'bg-white text-blue-700 hover:bg-blue-50'
@@ -139,15 +139,15 @@ export default function AdminDashboard() {
                             >
                                 <div className="flex items-center gap-2">
                                     {copied ? <ShieldCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
-                                    {copied ? '¡ENLACE COPIADO!' : 'COPIAR REGISTRO MÉDICO'}
+                                    {copied ? '¡Enlace Copiado!' : 'Copiar Registro Médico'}
                                 </div>
                             </Button>
                         </div>
                     </div>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Stats Grid - 2 cols on mobile, 4 cols on desktop */}
+                <div className="grid gap-3 sm:gap-5 grid-cols-2 lg:grid-cols-4">
                     <StatCard 
                         title="Médicos" 
                         value={stats?.total_doctors || 0} 
@@ -180,7 +180,7 @@ export default function AdminDashboard() {
 
                 <div className="grid gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2 space-y-4">
-                        <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight">GESTIÓN DEL SISTEMA</h2>
+                        <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight">Gestión del Sistema</h2>
                         <div className="grid sm:grid-cols-2 gap-4">
                             <AdminAction 
                                 to="/dashboard/admin/doctors"
@@ -243,7 +243,7 @@ export default function AdminDashboard() {
 
                     <div className="space-y-6">
                         <div className="space-y-4">
-                            <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight uppercase">ACCESO RÁPIDO</h2>
+                            <h2 className="text-xl font-black text-slate-800 px-1 tracking-tight">Acceso Rápido</h2>
                             <Card className="rounded-2xl border border-slate-200/80 shadow-xs bg-white p-6 text-center space-y-6">
                                 <div className="h-16 w-16 bg-gradient-to-tr from-blue-700 to-purple-600 rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-blue-700/20 text-white">
                                     <UserPlus className="h-8 w-8" />

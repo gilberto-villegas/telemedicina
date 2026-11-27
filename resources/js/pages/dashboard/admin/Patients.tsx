@@ -122,22 +122,89 @@ export default function AdminPatients() {
                     </CardContent>
                 </Card>
 
-                {/* Table */}
+                {/* Dual Responsive Container: Cards for mobile, Table for desktop */}
                 <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto p-2">
+                    {/* Vista Móvil (Tarjetas Verticales) */}
+                    <div className="grid grid-cols-1 gap-3 p-3 md:hidden">
+                        {filteredPatients.length === 0 ? (
+                            <div className="p-12 text-center text-slate-500 tracking-wide font-bold">No se encontraron pacientes</div>
+                        ) : (
+                            paginatedPatients.map(p => (
+                                <div key={p.id} className={`bg-white rounded-xl border border-slate-200/80 p-4 space-y-3 shadow-2xs ${p.is_blocked ? 'opacity-70 bg-slate-50/50' : ''}`}>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center text-purple-700 font-bold shrink-0">
+                                                {p.avatar_url ? (
+                                                    <img src={p.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
+                                                ) : (
+                                                    <UserCircle className="w-5 h-5" />
+                                                )}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="font-bold text-slate-900 text-sm truncate">{p.first_name} {p.last_name}</div>
+                                                <div className="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">ID: {p.id.slice(0, 8)}</div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            {p.is_blocked ? (
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-rose-50 text-rose-700 text-[10px] font-bold rounded-full border border-rose-200">
+                                                    <XCircle className="w-3 h-3" /> Bloqueado
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">
+                                                    <ShieldCheck className="w-3 h-3" /> Activo
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="p-2.5 bg-slate-50 rounded-lg text-xs space-y-1">
+                                        <div className="text-slate-800 font-medium break-all">{p.email}</div>
+                                        <div className="text-[11px] text-slate-600 font-medium">CI: {p.document_id || 'N/A'} • TLF: {p.phone || 'N/A'}</div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-1">
+                                        <span className="text-[11px] text-slate-500 font-medium">Acciones rápidas</span>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" className="h-8 px-3 rounded-lg hover:bg-slate-100 transition-all cursor-pointer text-xs font-bold text-blue-700">
+                                                    <MoreHorizontal className="h-4 w-4 mr-1" /> Gestionar
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
+                                                <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Opciones de Usuario</DropdownMenuLabel>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                <DropdownMenuItem onClick={() => handleBlock(p.id, !!p.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${p.is_blocked ? 'focus:bg-emerald-50 focus:text-emerald-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
+                                                    {p.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-emerald-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}
+                                                    <span>{p.is_blocked ? 'Restaurar Acceso' : 'Bloquear Acceso'}</span>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator className="bg-slate-100 my-1" />
+                                                <DropdownMenuItem onClick={() => handleDelete(p.id)} className="rounded-xl focus:bg-rose-50 focus:text-rose-700 cursor-pointer py-2.5 text-rose-600">
+                                                    <Trash2 className="w-4 h-4 mr-2.5" /> Eliminar Paciente
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Vista Desktop (Tabla completa) */}
+                    <div className="hidden md:block overflow-x-auto p-2">
                         <table className="w-full">
                             <thead>
                                 <tr>
-                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50 rounded-l-xl">Paciente</th>
-                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50">Contacto / CI</th>
-                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50">Estado</th>
-                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-800 uppercase tracking-wider bg-slate-50 rounded-r-xl">Acciones</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50 rounded-l-xl">Paciente</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50">Contacto / CI</th>
+                                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-800 tracking-wide bg-slate-50">Estado</th>
+                                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-800 tracking-wide bg-slate-50 rounded-r-xl">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {filteredPatients.length === 0 ? (
                                     <tr>
-                                        <td colSpan={4} className="px-6 py-16 text-center text-slate-400 tracking-wider font-bold uppercase">No se encontraron pacientes</td>
+                                        <td colSpan={4} className="px-6 py-16 text-center text-slate-500 tracking-wide font-bold">No se encontraron pacientes</td>
                                     </tr>
                                 ) : (
                                     paginatedPatients.map(p => (
@@ -153,22 +220,22 @@ export default function AdminPatients() {
                                                     </div>
                                                     <div>
                                                         <div className="font-bold text-slate-900 text-sm">{p.first_name} {p.last_name}</div>
-                                                        <div className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mt-0.5">ID: {p.id.slice(0,8)}</div>
+                                                        <div className="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">ID: {p.id.slice(0,8)}</div>
                                                     </div>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="text-xs text-slate-800 font-medium">{p.email}</div>
-                                                <div className="text-[11px] text-slate-400 font-normal mt-0.5">CI: {p.document_id || 'N/A'} | TLF: {p.phone || 'N/A'}</div>
+                                                <div className="text-[11px] text-slate-600 font-medium mt-0.5">CI: {p.document_id || 'N/A'} | TLF: {p.phone || 'N/A'}</div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <div className="flex flex-col gap-1">
                                                     {p.is_blocked ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 text-[10px] font-bold rounded-full w-fit border border-rose-200 uppercase tracking-wider">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 text-rose-700 text-[10px] font-bold rounded-full w-fit border border-rose-200 tracking-wide">
                                                             <XCircle className="w-3.5 h-3.5" /> Bloqueado
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full w-fit border border-emerald-200 uppercase tracking-wider">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full w-fit border border-emerald-200 tracking-wide">
                                                             <ShieldCheck className="w-3.5 h-3.5" /> Activo
                                                         </span>
                                                     )}
@@ -182,7 +249,7 @@ export default function AdminPatients() {
                                                         </Button>
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end" className="w-56 rounded-2xl border-slate-200 bg-white shadow-xl font-bold p-2">
-                                                        <DropdownMenuLabel className="text-[10px] tracking-wider uppercase text-slate-400 px-2 py-1.5">Opciones de Usuario</DropdownMenuLabel>
+                                                        <DropdownMenuLabel className="text-[10px] tracking-wide text-slate-500 px-2 py-1.5">Opciones de Usuario</DropdownMenuLabel>
                                                         <DropdownMenuSeparator className="bg-slate-100 my-1" />
                                                         <DropdownMenuItem onClick={() => handleBlock(p.id, !!p.is_blocked)} className={`rounded-xl cursor-pointer py-2.5 ${p.is_blocked ? 'focus:bg-emerald-50 focus:text-emerald-700' : 'focus:bg-amber-50 focus:text-amber-700'}`}>
                                                             {p.is_blocked ? <ShieldCheck className="w-4 h-4 mr-2.5 text-emerald-600" /> : <ShieldAlert className="w-4 h-4 mr-2.5 text-amber-600" />}

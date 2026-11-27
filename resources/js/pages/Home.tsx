@@ -70,12 +70,54 @@ const specialties = [
 
 /* ---- Fallback Doctors for Carousel ---- */
 const defaultFeaturedDoctors = [
-  { id: '1', first_name: 'Glennys', last_name: 'Villegas', specialty: 'Neonatología', rating: 5, avatar_url: '' },
-  { id: '2', first_name: 'Carlos', last_name: 'Pérez', specialty: 'Cardiología', rating: 5, avatar_url: '' },
-  { id: '3', first_name: 'Mariana', last_name: 'Silva', specialty: 'Pediatría', rating: 5, avatar_url: '' },
-  { id: '4', first_name: 'Alejandro', last_name: 'Rivas', specialty: 'Medicina General', rating: 4.9, avatar_url: '' },
-  { id: '5', first_name: 'Elena', last_name: 'Morales', specialty: 'Dermatología', rating: 5, avatar_url: '' },
-  { id: '6', first_name: 'Roberto', last_name: 'Mendoza', specialty: 'Neurología', rating: 4.8, avatar_url: '' },
+  { 
+    id: '1', 
+    first_name: 'Glennys', 
+    last_name: 'Villegas', 
+    specialty: 'Neonatología', 
+    rating: 5, 
+    avatar_url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800&q=80&auto=format&fit=crop' 
+  },
+  { 
+    id: '2', 
+    first_name: 'Carlos', 
+    last_name: 'Pérez', 
+    specialty: 'Cardiología', 
+    rating: 5, 
+    avatar_url: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=800&q=80&auto=format&fit=crop' 
+  },
+  { 
+    id: '3', 
+    first_name: 'Mariana', 
+    last_name: 'Silva', 
+    specialty: 'Pediatría', 
+    rating: 5, 
+    avatar_url: 'https://images.unsplash.com/photo-1594824813585-6112d4d98d28?w=800&q=80&auto=format&fit=crop' 
+  },
+  { 
+    id: '4', 
+    first_name: 'Alejandro', 
+    last_name: 'Rivas', 
+    specialty: 'Medicina General', 
+    rating: 4.9, 
+    avatar_url: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=800&q=80&auto=format&fit=crop' 
+  },
+  { 
+    id: '5', 
+    first_name: 'Elena', 
+    last_name: 'Morales', 
+    specialty: 'Dermatología', 
+    rating: 5, 
+    avatar_url: 'https://images.unsplash.com/photo-1559839878-57d6928b9d8a?w=800&q=80&auto=format&fit=crop' 
+  },
+  { 
+    id: '6', 
+    first_name: 'Roberto', 
+    last_name: 'Mendoza', 
+    specialty: 'Neurología', 
+    rating: 4.8, 
+    avatar_url: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=800&q=80&auto=format&fit=crop' 
+  },
 ];
 
 /* ---- Hero Carousel Slides ---- */
@@ -369,16 +411,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── CARRUSEL DE MÉDICOS ─── */}
-      <section className="py-24 bg-slate-50">
-        <div className="container mx-auto px-4 sm:px-6">
+      {/* ─── CARRUSEL DE MÉDICOS (Fondo Gradiente con Color y Carácter) ─── */}
+      <section className="py-24 bg-gradient-to-b from-blue-100/70 via-indigo-50/80 to-purple-100/60 relative overflow-hidden border-t border-blue-200/50">
+        <div className="container mx-auto px-4 sm:px-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div>
-              <span className="text-purple-600 font-bold text-xs uppercase tracking-widest">Profesionales Certificados</span>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 mt-2 tracking-tight">
+              <span className="text-purple-700 font-bold text-xs uppercase tracking-widest bg-white/80 shadow-2xs border border-purple-200 px-3.5 py-1 rounded-full">Profesionales Certificados</span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
                 Nuestros <span className="text-blue-700">Médicos Destacados</span>
               </h2>
-              <p className="text-slate-500 mt-3 text-base sm:text-lg max-w-xl">
+              <p className="text-slate-700 mt-3 text-base sm:text-lg max-w-xl font-normal">
                 Especialistas listos para atenderte por videoconsulta de inmediato o agendar según tu disponibilidad.
               </p>
             </div>
@@ -386,14 +428,14 @@ export default function Home() {
               <button
                 onClick={() => scrollCarousel('left')}
                 aria-label="Anterior"
-                className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-blue-700 hover:border-blue-700/30 flex items-center justify-center shadow-sm hover:shadow-md transition-all"
+                className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:text-blue-700 hover:border-blue-700/40 flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={() => scrollCarousel('right')}
                 aria-label="Siguiente"
-                className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-blue-700 hover:border-blue-700/30 flex items-center justify-center shadow-sm hover:shadow-md transition-all"
+                className="w-11 h-11 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:text-blue-700 hover:border-blue-700/40 flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
@@ -409,11 +451,11 @@ export default function Home() {
             {carouselDoctors.map((doc) => (
               <div
                 key={doc.id}
-                className="snap-start shrink-0 w-[280px] sm:w-[320px] bg-white rounded-2xl p-6 border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center group"
+                className="snap-start shrink-0 w-[280px] sm:w-[320px] bg-white rounded-3xl p-6 border border-slate-200/80 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center group"
               >
-                <div className="w-24 h-24 rounded-2xl bg-blue-50 overflow-hidden mb-4 shadow-sm border-2 border-white group-hover:border-purple-200 transition-colors flex items-center justify-center">
+                <div className="w-28 h-28 rounded-2xl bg-blue-50 overflow-hidden mb-4 shadow-sm border-4 border-white group-hover:border-purple-200 transition-all flex items-center justify-center shrink-0">
                   {doc.avatar_url ? (
-                    <img src={doc.avatar_url} alt={`Dr. ${doc.last_name}`} className="w-full h-full object-cover" />
+                    <img src={doc.avatar_url} alt={`Dr. ${doc.last_name}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                   ) : (
                     <Stethoscope className="h-10 w-10 text-blue-700" />
                   )}
@@ -431,10 +473,10 @@ export default function Home() {
                       className={`h-4 w-4 ${j <= Math.round(doc.rating || 5) ? 'fill-current' : 'text-slate-200 fill-slate-200'}`}
                     />
                   ))}
-                  <span className="text-xs font-bold text-slate-500 ml-1.5">{doc.rating ? Number(doc.rating).toFixed(1) : '5.0'}</span>
+                  <span className="text-xs font-bold text-slate-600 ml-1.5">{doc.rating ? Number(doc.rating).toFixed(1) : '5.0'}</span>
                 </div>
                 <Link to="/auth/login" className="w-full mt-auto">
-                  <button className="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition-all">
+                  <button className="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-md transition-all cursor-pointer">
                     Agendar Cita
                   </button>
                 </Link>
@@ -443,13 +485,13 @@ export default function Home() {
           </div>
 
           {/* Quick Specialties Browser */}
-          <div className="mt-20 pt-16 border-t border-slate-200">
+          <div className="mt-20 pt-16 border-t border-indigo-200/60">
             <div className="text-center mb-12">
-              <span className="text-blue-700 font-bold text-sm uppercase tracking-[0.25em]">Especialidades</span>
-              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 mt-2 tracking-tight">
+              <span className="text-blue-700 font-bold text-sm uppercase tracking-[0.25em] bg-white px-3.5 py-1 rounded-full border border-blue-200 shadow-2xs">Especialidades</span>
+              <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
                 Explora por área médica
               </h3>
-              <p className="text-slate-500 mt-3 text-base sm:text-lg max-w-xl mx-auto">
+              <p className="text-slate-700 mt-3 text-base sm:text-lg max-w-xl mx-auto font-normal">
                 Selecciona una especialidad para ver los médicos disponibles y agendar tu videoconsulta.
               </p>
             </div>
@@ -458,10 +500,10 @@ export default function Home() {
                 <div
                   key={label}
                   onClick={() => openSpecialtyModal(name)}
-                  className="bg-white rounded-2xl p-7 border border-slate-200/90 shadow-md hover:shadow-xl hover:border-blue-600 transition-all duration-300 cursor-pointer flex flex-col justify-between group"
+                  className="bg-white rounded-2xl p-7 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-600 transition-all duration-300 cursor-pointer flex flex-col justify-between group"
                 >
                   <div className="flex items-start gap-5">
-                    <div className={`w-16 h-16 rounded-2xl ${color.split(' ')[0]} ${color.split(' ')[1]} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-sm`}>
+                    <div className={`w-16 h-16 rounded-2xl ${color.split(' ')[0]} ${color.split(' ')[1]} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform shadow-xs`}>
                       <Icon className="h-8 w-8" />
                     </div>
                     <div className="flex-1">
@@ -484,20 +526,20 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── HOW IT WORKS ─── */}
-      <section className="py-24 bg-white">
+      {/* ─── HOW IT WORKS (Fondo Morado/Azul Suave) ─── */}
+      <section className="py-24 bg-gradient-to-r from-indigo-100/70 via-purple-50 to-blue-100/70 border-y border-purple-200/60">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-16">
-            <span className="text-purple-600 font-bold text-xs uppercase tracking-widest">Proceso Simple</span>
-            <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-2 tracking-tight">
+            <span className="text-purple-700 font-bold text-xs uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-purple-200 shadow-2xs">Proceso Simple</span>
+            <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
               Consulta en <span className="text-blue-700">4 pasos</span>
             </h2>
-            <p className="text-slate-500 mt-4 text-base sm:text-lg max-w-xl mx-auto">
+            <p className="text-slate-700 mt-3 text-base sm:text-lg max-w-xl mx-auto font-normal">
               Desde el registro hasta recibir tu diagnóstico, todo toma menos de 10 minutos.
             </p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
-            <div className="hidden lg:block absolute top-16 left-[15%] right-[15%] h-px bg-slate-200 z-0" />
+            <div className="hidden lg:block absolute top-16 left-[15%] right-[15%] h-px bg-purple-300/80 z-0" />
             {steps.map(({ num, icon: Icon, title, desc }, i) => {
               const { ref, visible } = useVisible();
               return (
@@ -507,7 +549,7 @@ export default function Home() {
                   className={`relative z-10 text-center animate-fade-in-up group ${visible ? '' : 'opacity-0'}`}
                   style={{ animationDelay: `${i * 150}ms` }}
                 >
-                  <div className="bg-white rounded-2xl p-8 border border-slate-100 shadow-md hover:shadow-lg transition-all duration-300 h-full flex flex-col items-center">
+                  <div className="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-lg transition-all duration-300 h-full flex flex-col items-center">
                     <div className="w-16 h-16 rounded-xl bg-blue-700 flex items-center justify-center shadow-lg shadow-blue-700/20 mb-6 group-hover:scale-110 transition-transform relative">
                       <Icon className="h-7 w-7 text-white" />
                       <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-purple-600 shadow-md flex items-center justify-center text-[10px] font-black text-white">
@@ -524,58 +566,86 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── PATIENT EXPERIENCE ─── */}
-      <section className="py-20 bg-slate-50">
+      {/* ─── EXPERIENCIA DE TELEMEDICINA CON 2 FOTOS PROFESIONALES (Fondo Gradiente Azul Claro) ─── */}
+      <section className="py-24 bg-gradient-to-b from-blue-50 via-slate-100/90 to-indigo-50/80 relative">
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div>
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-blue-700 font-bold text-xs uppercase tracking-widest bg-white px-3.5 py-1 rounded-full border border-blue-200 shadow-2xs">Experiencia Digital</span>
+            <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
+              La cercanía de una consulta presencial, <span className="text-purple-600">desde tu hogar</span>
+            </h2>
+            <p className="text-slate-700 text-base sm:text-lg mt-4 font-normal leading-relaxed">
+              Conectamos médicos certificados y pacientes en tiempo real con tecnología de alta definición, recetas electrónicas y pagos seguros.
+            </p>
+          </div>
+
+          {/* Grid de 2 imágenes grandes con estilo profesional */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch mb-16">
+            <div className="relative group overflow-hidden rounded-3xl border-4 border-white shadow-xl shadow-slate-300/60 bg-slate-100">
               <img
-                src="/images/patient-experience.png"
-                alt="Paciente usando VilSalud"
-                className="rounded-2xl shadow-xl w-full object-cover border border-slate-200/60"
+                src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80&auto=format&fit=crop"
+                alt="Doctor atendiendo videoconsulta médica"
+                className="w-full h-80 sm:h-96 object-cover group-hover:scale-105 transition-transform duration-500"
               />
-            </div>
-            <div className="space-y-6 sm:space-y-8">
-              <div>
-                <span className="text-purple-600 font-bold text-xs uppercase tracking-widest">Tu salud, primero</span>
-                <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-2 leading-tight tracking-tight">
-                  Atención médica<br />desde donde<br /><span className="text-blue-700">estés</span>
-                </h2>
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
+                <span className="px-3 py-1 bg-blue-700 text-white text-[11px] font-bold uppercase tracking-wider rounded-full w-fit mb-2 shadow-sm">
+                  Atención en Vivo
+                </span>
+                <h3 className="text-xl sm:text-2xl font-bold leading-snug">
+                  Médicos Especialistas en Consulta Digital
+                </h3>
+                <p className="text-slate-200 text-xs sm:text-sm mt-1.5 font-normal max-w-md">
+                  Evaluación clínica, orientación en tiempo real y emisión inmediata de prescripciones médicas.
+                </p>
               </div>
-              <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-                Ya no necesitas viajar horas para ver a un especialista. Con nuestra plataforma,
-                accedes a los mejores médicos de Venezuela sin importar en qué ciudad vivas.
-              </p>
-              <div className="space-y-3.5">
-                {[
-                  'Consultas disponibles todos los días, incluyendo fines de semana',
-                  'Recetas digitales y historial clínico en tu bolsillo',
-                  'Pagos en Bolívares, dólares y Pago Móvil',
-                  'Videollamadas HD optimizadas para conexión lenta',
-                ].map((item) => (
-                  <div key={item} className="flex items-start gap-3">
-                    <CheckCircle className="h-5 w-5 text-purple-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-slate-700 text-sm sm:text-base font-medium">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <Link to="/auth/register?type=patient">
-                <button className="group flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-lg shadow-lg shadow-blue-700/25 transition-all duration-300">
-                  Comenzar Ahora
-                  <ChevronRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </button>
-              </Link>
             </div>
+
+            <div className="relative group overflow-hidden rounded-3xl border-4 border-white shadow-xl shadow-slate-300/60 bg-slate-100">
+              <img
+                src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=800&q=80&auto=format&fit=crop"
+                alt="Paciente en videoconsulta desde su hogar"
+                className="w-full h-80 sm:h-96 object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/30 to-transparent flex flex-col justify-end p-6 sm:p-8 text-white">
+                <span className="px-3 py-1 bg-purple-600 text-white text-[11px] font-bold uppercase tracking-wider rounded-full w-fit mb-2 shadow-sm">
+                  Comodidad y Confianza
+                </span>
+                <h3 className="text-xl sm:text-2xl font-bold leading-snug">
+                  Pacientes Satisfechos en Todo el País
+                </h3>
+                <p className="text-slate-200 text-xs sm:text-sm mt-1.5 font-normal max-w-md">
+                  Sin traslados ni largas salas de espera. Atención médica de calidad al alcance de un clic.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bloque complementario de beneficios */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { title: 'Sin Fronteras Geográficas', desc: 'Acceso a especialistas de toda Venezuela sin desplazarte.' },
+              { title: 'Receta Digital Inmediata', desc: 'Descarga tu récipe con firma electrónica y código QR.' },
+              { title: 'Historial Centralizado', desc: 'Tus diagnósticos y reportes médicos seguros en un solo lugar.' },
+              { title: 'Múltiples Métodos de Pago', desc: 'Pago Móvil, transferencias y pasarelas en divisas.' },
+            ].map((item, idx) => (
+              <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-start gap-3.5">
+                <CheckCircle className="h-5 w-5 text-purple-600 shrink-0 mt-0.5" />
+                <div>
+                  <h4 className="font-bold text-slate-800 text-sm">{item.title}</h4>
+                  <p className="text-xs text-slate-500 mt-1 leading-relaxed font-normal">{item.desc}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ─── FEATURES BANNER ─── */}
-      <section className="py-24 bg-white relative">
+      {/* ─── CARACTERÍSTICAS TECNOLÓGICAS (Fondo Suave en Violeta / Azul) ─── */}
+      <section className="py-24 bg-gradient-to-r from-purple-100/60 via-slate-100/80 to-blue-100/60 relative border-y border-indigo-200/60">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center mb-16">
-            <span className="text-purple-600 font-bold text-xs uppercase tracking-widest">Características Elite</span>
-            <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-2 tracking-tight">
+            <span className="text-purple-700 font-bold text-xs uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-purple-200 shadow-2xs">Características Elite</span>
+            <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
               Tecnología Médica de <span className="text-blue-700">Nivel Global</span>
             </h2>
           </div>
@@ -594,14 +664,14 @@ export default function Home() {
                 <div
                   key={title}
                   ref={ref}
-                  className={`p-8 rounded-2xl bg-white border border-slate-100 shadow-md hover:shadow-xl hover:border-blue-700/30 transition-all duration-300 group ${visible ? '' : 'opacity-0'}`}
+                  className={`p-8 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-blue-700/30 transition-all duration-300 group ${visible ? '' : 'opacity-0'}`}
                   style={{ animationDelay: `${i * 80}ms` }}
                 >
-                  <div className="w-13 h-13 w-12 h-12 bg-blue-700/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 bg-blue-700/10 rounded-xl flex items-center justify-center mb-6 group-hover:scale-105 transition-transform">
                     <Icon className="h-6 w-6 text-blue-700" />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
+                  <p className="text-slate-500 text-sm leading-relaxed font-normal">{desc}</p>
                 </div>
               );
             })}
@@ -609,13 +679,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── TESTIMONIALS ─── */}
-      <section className="py-24 bg-slate-50">
+      {/* ─── TESTIMONIOS (Fondo Gradiente en Azul/Lavanda Suave) ─── */}
+      <section className="py-24 bg-gradient-to-b from-slate-100/90 via-blue-50/70 to-indigo-100/60 relative">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="flex flex-col lg:flex-row items-end justify-between mb-16 gap-6">
             <div className="max-w-2xl">
-              <span className="text-purple-600 font-bold text-xs uppercase tracking-widest">Testimonios Reales</span>
-              <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-2 tracking-tight">
+              <span className="text-purple-700 font-bold text-xs uppercase tracking-widest bg-white px-3 py-1 rounded-full border border-purple-200 shadow-2xs">Testimonios Reales</span>
+              <h2 className="text-4xl lg:text-5xl font-black text-slate-900 mt-3 tracking-tight">
                 Confianza que cruza <span className="text-blue-700">fronteras</span>
               </h2>
             </div>
@@ -641,12 +711,12 @@ export default function Home() {
                 <div
                   key={name}
                   ref={ref}
-                  className={`bg-white rounded-2xl p-8 border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 relative flex flex-col justify-between ${visible ? '' : 'opacity-0'}`}
+                  className={`bg-white rounded-2xl p-8 border border-slate-200/80 shadow-sm hover:shadow-xl transition-all duration-300 relative flex flex-col justify-between ${visible ? '' : 'opacity-0'}`}
                   style={{ animationDelay: `${i * 120}ms` }}
                 >
                   <p className="text-base text-slate-600 leading-relaxed mb-6 font-normal">"{text}"</p>
                   <div className="flex items-center gap-3.5 pt-4 border-t border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-purple-600 flex items-center justify-center text-white font-bold text-base shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-purple-600 flex items-center justify-center text-white font-bold text-base shadow-sm">
                       {name[0]}
                     </div>
                     <div>
@@ -661,27 +731,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── CTA SECTION ─── */}
-      <section className="py-24 bg-gradient-to-r from-blue-700 via-blue-800 to-purple-700 text-white relative shadow-xl">
+      {/* ─── CTA FINAL (Fondo Gradiente Profundo de Alto Contraste) ─── */}
+      <section className="py-24 bg-gradient-to-br from-blue-950 via-blue-900 to-purple-950 text-white relative shadow-2xl overflow-hidden">
+        {/* Glow de acento */}
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
+
         <div className="container mx-auto px-4 sm:px-6 text-center relative z-10">
           <div className="max-w-3xl mx-auto">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md text-blue-200 text-xs font-bold uppercase tracking-widest border border-white/20 mb-4">
+              Salud Digital Sin Fronteras
+            </span>
             <h2 className="text-4xl lg:text-6xl font-black mb-6 tracking-tight leading-tight">
-              EL FUTURO DE LA SALUD <br />
-              <span>COMIENZA AQUÍ</span>
+              El Futuro de la Salud <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-indigo-100 to-purple-200">Comienza Aquí</span>
             </h2>
             <p className="text-blue-100 text-lg sm:text-xl mb-10 font-normal leading-relaxed">
               Únete a la red médica digital más avanzada de Venezuela. <br />
-              Atención premium, sin esperas, sin fronteras.
+              Atención premium, sin esperas y desde la comodidad de tu hogar.
             </p>
             <div className="flex justify-center">
               <Link to="/auth/register?type=patient">
-                <button className="flex items-center gap-3 px-10 py-5 bg-white text-blue-700 font-bold text-lg rounded-xl hover:bg-slate-50 transition-all duration-300 shadow-xl hover:shadow-2xl">
-                  EMPEZAR GRATIS AHORA
-                  <ArrowRight className="h-5 w-5" />
+                <button className="flex items-center gap-3 px-10 py-5 bg-white text-blue-900 font-bold text-lg rounded-xl hover:bg-blue-50 transition-all duration-300 shadow-xl hover:shadow-2xl cursor-pointer">
+                  Empezar Gratis Ahora
+                  <ArrowRight className="h-5 w-5 text-purple-600" />
                 </button>
               </Link>
             </div>
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-8 pt-8 border-t border-white/20">
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-8 pt-8 border-t border-white/15">
               {[
                 { icon: Shield, text: 'Seguridad Militar' },
                 { icon: Star, text: 'Calidad Premium' },
