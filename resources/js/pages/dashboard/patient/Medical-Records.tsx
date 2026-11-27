@@ -6,6 +6,7 @@ import { FileText, Calendar, Stethoscope, Eye, ChevronDown, ChevronUp, ArrowLeft
 import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface MedicalRecord {
   id: string;
@@ -113,6 +114,11 @@ export default function MedicalRecordsPage() {
   const [user, setUser] = useState<User | null>(null);
   const [records, setRecords] = useState<MedicalRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const totalPages = Math.ceil(records.length / itemsPerPage);
+  const paginatedRecords = records.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -168,9 +174,18 @@ export default function MedicalRecordsPage() {
             <p className="text-sm text-gray-500 mt-1">Tus registros aparecerán aquí después de tus consultas</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {records.map((record) => <RecordCard key={record.id} record={record} />)}
-          </div>
+          <>
+            <div className="space-y-3">
+              {paginatedRecords.map((record) => <RecordCard key={record.id} record={record} />)}
+            </div>
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={records.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
+          </>
         )}
       </div>
     </DashboardLayout>

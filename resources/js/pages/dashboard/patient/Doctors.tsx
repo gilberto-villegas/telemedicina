@@ -155,7 +155,7 @@ export default function DoctorsPage() {
         </div>
 
         {viewStep === 'search' ? (
-          <section className="bg-card/50 backdrop-blur-sm border rounded-[2.5rem] p-8 shadow-xl shadow-primary/5">
+          <section className="bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-xs w-full min-w-0">
             <SpecialtyAlphabetFilter 
               specialties={specialtyNames} 
               onSelectSpecialty={handleSelectSpecialty}
@@ -163,21 +163,21 @@ export default function DoctorsPage() {
             />
           </section>
         ) : (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
+          <div className="space-y-6 w-full min-w-0">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <Button 
                   variant="ghost" 
                   onClick={handleBackToSearch}
-                  className="rounded-xl flex items-center gap-2 text-slate-600 font-medium hover:text-primary hover:bg-slate-100"
+                  className="rounded-xl flex items-center gap-2 text-slate-600 font-medium hover:text-blue-700 hover:bg-slate-100"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Volver a especialidades
                 </Button>
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Stethoscope className="h-6 w-6 text-primary" />
+                <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2 text-slate-900">
+                  <Stethoscope className="h-5 sm:h-6 w-5 sm:w-6 text-blue-700" />
                   Médicos en {specialtyFilter}
-                  <span className="ml-2 text-sm font-medium bg-primary/10 text-primary px-3 py-1 rounded-full">
+                  <span className="ml-1 sm:ml-2 text-xs sm:text-sm font-bold bg-blue-50 text-blue-700 border border-blue-100 px-2.5 py-0.5 rounded-full">
                     {filteredDoctors.length}
                   </span>
                 </h2>
@@ -200,7 +200,7 @@ export default function DoctorsPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full min-w-0">
                 {filteredDoctors.map((doctor) => (
                   <Card key={doctor.id} className="group overflow-hidden border-none shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2">
                     <div className="absolute top-0 left-0 w-full h-2 bg-primary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />

@@ -192,15 +192,15 @@ export default function VideoCallPage() {
 
   return (
     <DashboardLayout user={user} hideNavigation={true}>
-      <div className="flex flex-col h-[calc(100vh-120px)]">
-        <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-col h-[calc(100vh-120px)] w-full min-w-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 w-full">
           <div>
-            <h1 className="text-2xl font-bold">Consulta Virtual</h1>
-            <p className="text-sm text-gray-600">
+            <h1 className="text-xl sm:text-2xl font-bold">Consulta Virtual</h1>
+            <p className="text-xs sm:text-sm text-gray-600">
               {user.type === 'doctor' ? `Paciente: ${appointment?.patient?.first_name} ${appointment?.patient?.last_name}` : `Dr. ${appointment?.doctor?.first_name} ${appointment?.doctor?.last_name}`}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button 
                 variant={showChat ? "default" : "outline"} 
                 onClick={() => {

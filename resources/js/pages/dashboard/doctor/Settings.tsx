@@ -182,56 +182,56 @@ export default function DoctorSettingsPage() {
   return (
     <DashboardLayout user={user}>
       <div className="max-w-4xl mx-auto space-y-8 pb-12">
-        {/* Header */}
-        {/* Header Section (Revisado para Estilo Premium) */}
-        <div className="relative overflow-hidden rounded-3xl md:rounded-[2.5rem] p-6 md:p-8 bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 shadow-2xl shadow-blue-500/20 mb-8">
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-blue-400/10 rounded-full blur-3xl animate-pulse delay-700" />
-          
-          <div className="relative flex flex-col md:flex-row items-center gap-8">
-            <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-              <div className="w-28 h-28 rounded-[2.2rem] bg-white/20 p-1 backdrop-blur-md shadow-2xl group-hover:scale-105 transition-all duration-500 overflow-hidden border border-white/30">
-                <div className="w-full h-full rounded-[2rem] bg-white/10 flex items-center justify-center overflow-hidden relative">
-                  {formData.avatar_url ? (
-                    <img src={formData.avatar_url} alt="Profile" className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-700" />
-                  ) : (
-                    <span className="text-4xl font-black text-white/90">
-                      {formData.first_name?.[0]}{formData.last_name?.[0]}
-                    </span>
-                  )}
-                  {uploading && (
-                    <div className="absolute inset-0 bg-blue-600/40 backdrop-blur-sm flex items-center justify-center">
-                      <Loader2 className="h-8 w-8 text-white animate-spin" />
+        {/* Header Section */}
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm mb-6">
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-4 w-full md:w-auto">
+              <div className="relative group cursor-pointer shrink-0" onClick={handleAvatarClick}>
+                <div className="w-16 h-16 rounded-2xl bg-white/20 p-0.5 backdrop-blur-md shadow-md group-hover:scale-105 transition-all duration-300 overflow-hidden border border-white/30">
+                  <div className="w-full h-full rounded-[0.9rem] bg-white/10 flex items-center justify-center overflow-hidden relative">
+                    {formData.avatar_url ? (
+                      <img src={formData.avatar_url} alt="Profile" className="w-full h-full object-cover transition-transform group-hover:scale-110 duration-500" />
+                    ) : (
+                      <span className="text-xl font-black text-white/90">
+                        {formData.first_name?.[0]}{formData.last_name?.[0]}
+                      </span>
+                    )}
+                    {uploading && (
+                      <div className="absolute inset-0 bg-blue-600/60 backdrop-blur-xs flex items-center justify-center">
+                        <Loader2 className="h-5 w-5 text-white animate-spin" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <Camera className="h-5 w-5 text-white" />
                     </div>
-                  )}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <Camera className="h-8 w-8 text-white" />
                   </div>
                 </div>
+                <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full shadow-md flex items-center justify-center text-blue-700 border border-slate-100 group-hover:scale-110 transition-transform">
+                  <Camera className="h-3.5 w-3.5" />
+                </div>
               </div>
-              <input type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*" className="hidden" />
-              <div className="absolute -bottom-1 -right-1 w-10 h-10 bg-white rounded-2xl shadow-xl flex items-center justify-center text-blue-600 border border-slate-100 group-hover:scale-110 transition-transform">
-                <Camera className="h-5 w-5" />
+              
+              <div>
+                <Link to="/dashboard/doctor" className="group inline-flex items-center gap-1.5 text-xs font-semibold text-blue-100 hover:text-white transition-colors mb-1">
+                  <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+                  <span>Panel Principal</span>
+                </Link>
+                <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                  Configuración Profesional
+                </h1>
+                <p className="text-blue-100/90 text-xs sm:text-sm font-normal">Gestiona tu identidad digital, especialidad y métodos de recaudación.</p>
               </div>
             </div>
-            
-            <div className="text-center md:text-left">
-              <Link to="/dashboard/doctor" className="group inline-flex items-center gap-2 text-white/60 hover:text-white transition-colors mb-4">
-                <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                <span className="text-xs font-black uppercase tracking-[0.2em]">Panel Principal</span>
-              </Link>
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight uppercase mb-2">
-                Configuración <span className="text-blue-200">Profesional</span>
-              </h1>
-              <p className="text-blue-100/80 font-medium text-lg max-w-lg mb-6">Gestiona tu identidad digital, especialidad y métodos de recaudación.</p>
-              
+
+            <div className="w-full md:w-auto flex justify-end shrink-0">
               <button
                 type="button"
                 onClick={copyRegistrationLink}
-                className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-black text-xs tracking-widest transition-all uppercase shadow-xl ${
+                className={`w-full md:w-auto h-10 flex items-center justify-center gap-2 px-4 rounded-xl font-bold text-xs tracking-wider transition-all shadow-sm ${
                   copied 
-                  ? 'bg-green-500 text-white' 
-                  : 'bg-white/10 backdrop-blur-md text-white border border-white/20 hover:bg-white/20'
+                  ? 'bg-emerald-500 text-white' 
+                  : 'bg-white text-blue-700 hover:bg-blue-50'
                 }`}
               >
                 {copied ? <CheckCircle className="h-4 w-4" /> : <Send className="h-4 w-4" />}

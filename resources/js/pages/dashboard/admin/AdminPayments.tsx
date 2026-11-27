@@ -29,6 +29,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Payment {
   id: string;
@@ -81,6 +82,8 @@ export default function AdminPayments() {
   // Modal state
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [historyPage, setHistoryPage] = useState(1);
+  const itemsPerPage = 20;
 
   useEffect(() => {
     const currentUser = authService.getUser();
@@ -118,28 +121,29 @@ export default function AdminPayments() {
 
   const pending = payments.filter(p => p.status.name === 'payment_processing');
   const history = payments.filter(p => p.status.name !== 'payment_processing');
+  const totalHistoryPages = Math.ceil(history.length / itemsPerPage);
+  const paginatedHistory = history.slice((historyPage - 1) * itemsPerPage, historyPage * itemsPerPage);
   const totalRevenue = payments
     .filter(p => p.status.name === 'payment_completed')
     .reduce((s, p) => s + parseFloat(p.amount_usd || '0'), 0);
 
   return (
     <DashboardLayout user={user}>
-      <div className="max-w-7xl mx-auto space-y-8 pb-20">
-        {/* Premium Header Banner */}
-        <div className="relative overflow-hidden rounded-[3rem] p-10 bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-950 shadow-2xl shadow-blue-500/20 mb-10">
-          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full -mr-40 -mt-40 blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-indigo-500/10 rounded-full -ml-20 -mb-20 blur-3xl" />
-          
-          <div className="relative z-10 space-y-4">
-            <Link to="/dashboard/admin" className="group inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all mb-2">
-                <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-1" />
-                Regresar
-            </Link>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 text-white text-[10px] font-black uppercase tracking-widest">
-              Control Financiero Central
+      <div className="w-full space-y-6 pb-20">
+        {/* Header Banner */}
+        <div className="relative overflow-hidden rounded-2xl p-5 md:p-6 bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 shadow-sm mb-6">
+          <div className="relative z-10 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Link to="/dashboard/admin" className="group inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider hover:bg-white/25 transition-all">
+                  <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
+                  Regresar
+              </Link>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white/15 backdrop-blur-md rounded-full border border-white/20 text-white text-[11px] font-bold uppercase tracking-wider">
+                Control Financiero Central
+              </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white leading-tight uppercase tracking-tight">
-              Validación Global de <br/> <span className="text-blue-400">Pagos</span>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Validación Global de Pagos
             </h1>
           </div>
         </div>
@@ -261,7 +265,7 @@ export default function AdminPayments() {
                 <tbody className="divide-y divide-slate-50">
                   {history.length === 0 ? (
                     <tr><td colSpan={5} className="px-8 py-20 text-center text-slate-400 font-bold uppercase tracking-widest">Sin registros históricos</td></tr>
-                  ) : history.map((payment) => (
+                  ) : paginatedHistory.map((payment) => (
                     <tr key={payment.id} className="group hover:bg-slate-50/50 transition-colors">
                       <td className="px-8 py-6">
                         <span className="text-sm font-bold text-slate-600 uppercase italic">{format(new Date(payment.created_at), 'dd MMM yyyy', { locale: es })}</span>
@@ -289,6 +293,13 @@ export default function AdminPayments() {
                 </tbody>
               </table>
             </div>
+            <PaginationControl
+              currentPage={historyPage}
+              totalPages={totalHistoryPages}
+              totalItems={history.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setHistoryPage}
+            />
           </div>
         </div>
       </div>

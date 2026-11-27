@@ -6,6 +6,7 @@ import { CreditCard, Calendar, TrendingUp, ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Payment {
   id: string;
@@ -53,6 +54,11 @@ export default function PatientPaymentsPage() {
   const [user, setUser] = useState<User | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  const totalPages = Math.ceil(payments.length / itemsPerPage);
+  const paginatedPayments = payments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -131,45 +137,54 @@ export default function PatientPaymentsPage() {
             <p className="text-sm text-gray-500 mt-1">Los pagos de tus consultas aparecerán aquí</p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {payments.map((payment) => {
-              const doctor = payment.appointment?.doctor;
-              const amount = parseFloat(payment.amount_usd || '0');
-              return (
-                <div key={payment.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <CreditCard className="h-5 w-5 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-lg font-black text-gray-900">${amount.toFixed(2)}</span>
-                          <span className="text-xs text-gray-400">{payment.currency?.toUpperCase()}</span>
-                          <StatusPill name={payment.status.name} label={payment.status.label} />
+          <>
+            <div className="space-y-3">
+              {paginatedPayments.map((payment) => {
+                const doctor = payment.appointment?.doctor;
+                const amount = parseFloat(payment.amount_usd || '0');
+                return (
+                  <div key={payment.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all duration-200 p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                          <CreditCard className="h-5 w-5 text-white" />
                         </div>
-                        {doctor && (
-                          <p className="text-sm text-gray-600 mt-0.5">
-                            Consulta con Dr. {doctor.first_name} {doctor.last_name}
-                          </p>
-                        )}
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-gray-400">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            {format(new Date(payment.created_at), "d 'de' MMMM yyyy", { locale: es })}
-                          </span>
-                          <span>{METHOD_LABELS[payment.method] || payment.method}</span>
-                          {payment.invoice_number && <span>Factura: {payment.invoice_number}</span>}
-                          {payment.transaction_id && <span>Trans: {payment.transaction_id}</span>}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-lg font-black text-gray-900">${amount.toFixed(2)}</span>
+                            <span className="text-xs text-gray-400">{payment.currency?.toUpperCase()}</span>
+                            <StatusPill name={payment.status.name} label={payment.status.label} />
+                          </div>
+                          {doctor && (
+                            <p className="text-sm text-gray-600 mt-0.5">
+                              Consulta con Dr. {doctor.first_name} {doctor.last_name}
+                            </p>
+                          )}
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-gray-400">
+                            <span className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {format(new Date(payment.created_at), "d 'de' MMMM yyyy", { locale: es })}
+                            </span>
+                            <span>{METHOD_LABELS[payment.method] || payment.method}</span>
+                            {payment.invoice_number && <span>Factura: {payment.invoice_number}</span>}
+                            {payment.transaction_id && <span>Trans: {payment.transaction_id}</span>}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={payments.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
+          </>
         )}
       </div>
     </DashboardLayout>

@@ -6,6 +6,7 @@ import { Calendar, Clock, Video, Stethoscope, CheckCircle, XCircle, ArrowLeft, P
 import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Appointment {
   id: string;
@@ -185,6 +186,12 @@ export default function PatientAppointmentsPage() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
   const [typeFilter, setTypeFilter] = useState<'all' | 'videoconsulta' | 'teleconsulta'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab, typeFilter]);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -228,29 +235,32 @@ export default function PatientAppointmentsPage() {
     ? upcoming.filter(a => typeFilter === 'all' || a.type === typeFilter)
     : past.filter(a => typeFilter === 'all' || a.type === typeFilter);
 
+  const totalPages = Math.ceil(displayed.length / itemsPerPage);
+  const paginatedAppointments = displayed.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   return (
     <DashboardLayout user={user}>
       <div className="max-w-5xl mx-auto pb-20">
         {/* Header */}
-        <div className="mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
+        <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
           <Link
             to="/dashboard/patient"
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-100 text-slate-500 hover:text-blue-600 hover:border-blue-100 transition-all mb-8 shadow-sm"
+            className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white border border-slate-200/80 text-slate-500 hover:text-blue-700 hover:border-blue-200 transition-all mb-6 shadow-xs"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span className="text-sm font-semibold">Regresar</span>
+            <span className="text-xs font-bold uppercase tracking-wider">Regresar</span>
           </Link>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl md:text-5xl font-black text-slate-900 tracking-tight mb-2 uppercase leading-tight">
-                Mis <span className="text-blue-600">Consultas</span>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+                Mis Consultas
               </h1>
-              <p className="text-sm md:text-lg text-slate-500 font-medium font-bold">Gestiona tu historial y próximas citas médicas</p>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">Gestiona tu historial y próximas citas médicas</p>
             </div>
             <Link to="/dashboard/patient/doctors">
-              <button className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200 active:scale-95 group">
-                <Plus className="h-5 w-5 transition-transform group-hover:rotate-90" />
+              <button className="flex items-center justify-center gap-2 px-5 py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-xl font-bold text-sm transition-all shadow-md shadow-blue-700/20 active:scale-95 group cursor-pointer">
+                <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
                 <span>Nueva Cita</span>
               </button>
             </Link>
@@ -258,35 +268,35 @@ export default function PatientAppointmentsPage() {
         </div>
 
         {/* Stats Summary */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
           {[
-            { label: 'Próximas', value: upcoming.length, color: 'text-blue-600', bg: 'bg-blue-50/50', icon: Calendar },
-            { label: 'Completadas', value: appointments.filter(a => a.status_name === 'completed').length, color: 'text-emerald-600', bg: 'bg-emerald-50/50', icon: CheckCircle },
-            { label: 'Canceladas', value: appointments.filter(a => a.status_name === 'cancelled').length, color: 'text-rose-600', bg: 'bg-rose-50/50', icon: XCircle },
-          ].map(({ label, value, color, bg, icon: Icon }) => (
-            <div key={label} className={`${bg} rounded-3xl p-6 border border-white shadow-sm flex items-center gap-5 transition-transform hover:scale-[1.02]`}>
-              <div className={`w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center ${color}`}>
-                <Icon className="h-6 w-6" />
+            { label: 'Próximas', value: upcoming.length, color: 'text-blue-700', bg: 'bg-blue-50/70', border: 'border-blue-100', icon: Calendar },
+            { label: 'Completadas', value: appointments.filter(a => a.status_name === 'completed').length, color: 'text-purple-700', bg: 'bg-purple-50/70', border: 'border-purple-100', icon: CheckCircle },
+            { label: 'Canceladas', value: appointments.filter(a => a.status_name === 'cancelled').length, color: 'text-rose-700', bg: 'bg-rose-50/70', border: 'border-rose-100', icon: XCircle },
+          ].map(({ label, value, color, bg, border, icon: Icon }) => (
+            <div key={label} className={`${bg} ${border} rounded-2xl p-5 border shadow-xs flex items-center gap-4 transition-transform hover:scale-[1.01]`}>
+              <div className="w-12 h-12 rounded-xl bg-white shadow-xs flex items-center justify-center text-blue-700 border border-slate-100">
+                <Icon className={`h-6 w-6 ${color}`} />
               </div>
               <div>
                 <div className={`text-2xl font-black ${color}`}>{value}</div>
-                <div className="text-xs text-slate-400 font-bold uppercase tracking-widest">{label}</div>
+                <div className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{label}</div>
               </div>
             </div>
           ))}
         </div>
 
         {/* Tabs and Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
-          <div className="flex gap-1 bg-slate-100/50 backdrop-blur-sm p-1.5 rounded-2xl w-fit border border-slate-200/50">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex gap-1 bg-slate-100/80 p-1.5 rounded-xl w-fit border border-slate-200/60">
             {(['upcoming', 'past'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-300 ${
+                className={`px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   activeTab === tab 
-                    ? 'bg-white text-slate-900 shadow-md' 
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-blue-700 shadow-xs' 
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {tab === 'upcoming' ? `Próximas` : `Historial`}
@@ -294,15 +304,15 @@ export default function PatientAppointmentsPage() {
             ))}
           </div>
 
-          <div className="flex gap-1 bg-white p-1 rounded-2xl w-fit border border-slate-200 shadow-sm">
+          <div className="flex gap-1 bg-white p-1 rounded-xl w-fit border border-slate-200/80 shadow-xs">
             {(['all', 'videoconsulta', 'teleconsulta'] as const).map((t) => (
               <button
                 key={t}
                 onClick={() => setTypeFilter(t)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   typeFilter === t 
-                    ? 'bg-blue-600 text-white shadow-md' 
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-blue-700 text-white shadow-xs' 
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {t === 'all' ? 'Todas' : t.charAt(0).toUpperCase() + t.slice(1)}
@@ -333,11 +343,20 @@ export default function PatientAppointmentsPage() {
               )}
             </div>
           ) : (
-            <div className="grid gap-4">
-              {displayed.map((apt) => (
-                <AppointmentCard key={apt.id} apt={apt} onCancel={handleCancel} isPatient={true} />
-              ))}
-            </div>
+            <>
+              <div className="grid gap-4">
+                {paginatedAppointments.map((apt) => (
+                  <AppointmentCard key={apt.id} apt={apt} onCancel={handleCancel} isPatient={true} />
+                ))}
+              </div>
+              <PaginationControl
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={displayed.length}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+              />
+            </>
           )}
         </div>
       </div>

@@ -119,7 +119,7 @@ export default function AvailabilityPage() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {[
             { label: 'Días Activos', value: activeDays, color: 'text-blue-600', bg: 'bg-blue-50' },
             { label: 'Total Horarios', value: totalSlots, color: 'text-indigo-600', bg: 'bg-indigo-50' },
@@ -179,7 +179,7 @@ export default function AvailabilityPage() {
                 {daySlots.length > 0 && (
                   <div className="px-5 py-4 space-y-2">
                     {daySlots.map((slot) => (
-                      <div key={slot._index} className="flex items-center gap-3 bg-white/50 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                      <div key={slot._index} className="flex items-center gap-2 sm:gap-3 bg-white/50 backdrop-blur-sm rounded-xl p-3 border border-white/20 flex-wrap sm:flex-nowrap">
                         <Clock className="h-4 w-4 text-gray-400 flex-shrink-0" />
                         <input
                           type="time"
@@ -196,7 +196,7 @@ export default function AvailabilityPage() {
                         />
                         <button
                           onClick={() => removeSlot(slot._index)}
-                          className="ml-auto p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all"
+                          className="ml-auto p-1.5 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 transition-all shrink-0"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

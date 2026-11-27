@@ -77,6 +77,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}/cancel', [AppointmentController::class, 'cancel']);
         Route::post('/{id}/join', [AppointmentController::class, 'join']);
         Route::post('/{id}/finalize', [AppointmentController::class, 'finalize']);
+        Route::post('/{id}/reschedule', [AppointmentController::class, 'reschedule']);
         Route::post('/{id}/reminder', [AppointmentController::class, 'sendReminder']);
     });
 

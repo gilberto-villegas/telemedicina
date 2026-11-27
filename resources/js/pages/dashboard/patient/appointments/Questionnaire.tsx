@@ -93,7 +93,7 @@ export default function PatientQuestionnaire() {
       });
 
       alert('Cuestionario enviado con éxito');
-      navigate(`/dashboard/patient/appointments/${id}`);
+      navigate(`/dashboard/patient/appointments/${id}`, { replace: true, state: { questionnaireSubmitted: true, timestamp: Date.now() } });
     } catch (error) {
       console.error('Error submitting questionnaire:', error);
       alert('Error al enviar el cuestionario');
@@ -120,43 +120,43 @@ export default function PatientQuestionnaire() {
 
   return (
     <DashboardLayout user={user}>
-      <div className="max-w-4xl mx-auto space-y-8 pb-12">
-        <div className="space-y-4">
-          <h1 className="text-3xl font-black text-slate-900 flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-xl">
-              <FileText className="h-8 w-8 text-primary" />
+      <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 pb-12 w-full min-w-0">
+        <div className="space-y-3">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+            <div className="p-2 bg-blue-50 text-blue-700 rounded-xl">
+              <FileText className="h-6 w-6 sm:h-8 sm:w-8 text-blue-700" />
             </div>
             Cuestionario Médico Pre-Consulta
           </h1>
-          <p className="text-slate-500 font-medium text-lg">
+          <p className="text-slate-500 font-medium text-sm sm:text-base">
             Complete esta información para que su doctor pueda brindarle una mejor atención.
           </p>
           
-          <div className="pt-4 space-y-2">
-            <div className="flex justify-between text-sm font-bold text-slate-600">
+          <div className="pt-2 space-y-2">
+            <div className="flex justify-between text-xs sm:text-sm font-bold text-slate-600">
               <span>Progreso: {Math.round(progress)}%</span>
               <span>Paso {currentStep} de {steps.length}</span>
             </div>
-            <Progress value={progress} className="h-3 rounded-full bg-slate-100" />
+            <Progress value={progress} className="h-2.5 rounded-full bg-slate-100" />
           </div>
         </div>
 
-        <Card className="border-none shadow-2xl shadow-slate-200/50 rounded-3xl overflow-hidden">
-          <CardHeader className="bg-slate-50/50 border-b border-slate-100/50 p-8">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-slate-100">
-                {React.createElement(steps[currentStep - 1].icon, { className: "h-6 w-6 text-primary" })}
+        <Card className="border border-slate-200/80 shadow-xs rounded-2xl w-full min-w-0 overflow-hidden bg-white">
+          <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-4 sm:p-6">
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl sm:rounded-2xl bg-white shadow-xs flex items-center justify-center border border-slate-200/80 shrink-0">
+                {React.createElement(steps[currentStep - 1].icon, { className: "h-5 w-5 sm:h-6 sm:w-6 text-blue-700" })}
               </div>
-              <div>
-                <CardTitle className="text-2xl font-black text-slate-900">{steps[currentStep - 1].title}</CardTitle>
-                <CardDescription className="text-slate-500 font-medium">Información vital para su diagnóstico</CardDescription>
+              <div className="min-w-0">
+                <CardTitle className="text-lg sm:text-2xl font-black text-slate-900 truncate">{steps[currentStep - 1].title}</CardTitle>
+                <CardDescription className="text-slate-500 font-medium text-xs sm:text-sm">Información vital para su diagnóstico</CardDescription>
               </div>
             </div>
           </CardHeader>
 
-          <CardContent className="p-8 space-y-8">
+          <CardContent className="p-4 sm:p-6 space-y-6 sm:space-y-8 w-full min-w-0">
             {currentStep === 1 && (
-              <div className="grid md:grid-cols-2 gap-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 w-full min-w-0">
                 <div className="space-y-8">
                   {questions.filter(q => q.order <= 2).map((q) => (
                     <div key={q.id} className="space-y-3">

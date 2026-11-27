@@ -37,6 +37,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 export default function AdminDoctors() {
     const navigate = useNavigate();
@@ -47,6 +48,12 @@ export default function AdminDoctors() {
     const [filter, setFilter] = useState<'all' | 'verified' | 'pending'>('all');
     const [selectedDoctor, setSelectedDoctor] = useState<any | null>(null);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, filter]);
 
     useEffect(() => {
         const currentUser = authService.getUser();
@@ -104,6 +111,9 @@ export default function AdminDoctors() {
         const matchesFilter = filter === 'all' || (filter === 'verified' ? doc.is_verified : !doc.is_verified);
         return matchesSearch && matchesFilter;
     });
+
+    const totalPages = Math.ceil(filteredDoctors.length / itemsPerPage);
+    const paginatedDoctors = filteredDoctors.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
     if (loading || !user) {
         return <div className="p-20 text-center uppercase font-black">Cargando médicos...</div>;
@@ -172,7 +182,7 @@ export default function AdminDoctors() {
                                         <td colSpan={4} className="px-4 md:px-8 py-20 text-center text-slate-400 font-black bg-white/70 backdrop-blur-xl rounded-3xl md:rounded-[2.5rem]">NO SE ENCONTRARON MÉDICOS</td>
                                     </tr>
                                 ) : (
-                                    filteredDoctors.map(doc => (
+                                    paginatedDoctors.map(doc => (
                                         <tr key={doc.id} className={`group transition-all hover:scale-[1.01] hover:shadow-xl shadow-slate-900/5 ${doc.is_blocked ? 'opacity-60' : ''}`}>
                                             <td className="px-4 md:px-8 py-6 bg-white/70 backdrop-blur-xl first:rounded-l-3xl md:first:rounded-l-[2.5rem] border-y border-l border-white/40">
                                                 <div className="flex items-center gap-4">
@@ -272,6 +282,13 @@ export default function AdminDoctors() {
                             </tbody>
                         </table>
                     </div>
+                    <PaginationControl
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalItems={filteredDoctors.length}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={setCurrentPage}
+                    />
                 </div>
 
                 <DoctorDetailsModal 

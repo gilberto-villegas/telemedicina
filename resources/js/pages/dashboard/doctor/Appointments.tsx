@@ -6,6 +6,7 @@ import { Calendar, Clock, Video, User as UserIcon, CheckCircle, ArrowLeft, Activ
 import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { PaginationControl } from '@/components/ui/PaginationControl';
 
 interface Appointment {
   id: string;
@@ -55,6 +56,12 @@ export default function DoctorAppointmentsPage() {
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<'all' | 'videoconsulta' | 'teleconsulta'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedDate, typeFilter]);
 
   useEffect(() => {
     if (!authService.isAuthenticated()) { navigate('/auth/login'); return; }
@@ -83,6 +90,9 @@ export default function DoctorAppointmentsPage() {
     .filter(a => typeFilter === 'all' || a.type === typeFilter)
     .sort((a, b) => new Date(a.appointment_date).getTime() - new Date(b.appointment_date).getTime());
 
+  const totalPages = Math.ceil(todayAppointments.length / itemsPerPage);
+  const paginatedAppointments = todayAppointments.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
   const formattedDate = format(new Date(selectedDate + 'T12:00:00'), "EEEE, d 'de' MMMM yyyy", { locale: es });
 
   return (
@@ -105,7 +115,7 @@ export default function DoctorAppointmentsPage() {
               </h1>
               <p className="text-lg text-slate-500 font-medium capitalize">{formattedDate}</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-wrap">
               <input
                 type="date"
                 value={selectedDate}
@@ -114,7 +124,7 @@ export default function DoctorAppointmentsPage() {
               />
               <Link
                 to="/dashboard/doctor/availability"
-                className="flex items-center gap-3 px-6 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
+                className="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm"
               >
                 <Calendar className="h-5 w-5 text-blue-500" />
                 <span>Horarios</span>
@@ -177,8 +187,9 @@ export default function DoctorAppointmentsPage() {
               </Link>
             </div>
           ) : (
-            <div className="grid gap-4">
-              {todayAppointments.map((apt) => {
+            <>
+              <div className="grid gap-4">
+                {paginatedAppointments.map((apt) => {
                 const TypeIcon = apt.type === 'videoconsulta' ? Video : Phone;
                 const typeLabel = apt.type === 'videoconsulta' ? 'Videoconsulta' : 'Teleconsulta';
                 const typeColor = apt.type === 'videoconsulta' ? 'bg-blue-100 text-blue-600' : 'bg-emerald-100 text-emerald-600';
@@ -304,6 +315,14 @@ export default function DoctorAppointmentsPage() {
                 );
               })}
             </div>
+            <PaginationControl
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={todayAppointments.length}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+            />
+          </>
           )}
         </div>
       </div>

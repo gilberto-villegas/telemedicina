@@ -237,44 +237,44 @@ export default function BookingPage() {
 
   return (
     <DashboardLayout user={user}>
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="max-w-4xl mx-auto space-y-6 w-full min-w-0">
         <Link 
           to="/dashboard/patient/doctors"
-          className="group inline-flex items-center gap-2 text-slate-400 hover:text-blue-600 transition-colors mb-6"
+          className="group inline-flex items-center gap-2 text-slate-500 hover:text-blue-700 transition-colors mb-2"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-          <span className="text-sm font-bold uppercase tracking-widest">Volver a Médicos</span>
+          <span className="text-xs sm:text-sm font-bold uppercase tracking-wider">Volver a Médicos</span>
         </Link>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 w-full min-w-0">
           {/* Doctor Info Sidebar */}
-          <div className="space-y-6">
-            <Card className="overflow-hidden border-none shadow-xl bg-gradient-to-b from-primary/5 to-background">
-              <CardContent className="p-6 text-center space-y-4">
-                <div className="h-24 w-24 bg-primary/10 rounded-3xl flex items-center justify-center mx-auto shadow-inner">
-                  <Stethoscope className="h-12 w-12 text-primary" />
+          <div className="w-full min-w-0 space-y-6">
+            <Card className="overflow-hidden border border-slate-200/80 shadow-sm bg-white rounded-2xl w-full min-w-0">
+              <CardContent className="p-5 sm:p-6 text-center space-y-4">
+                <div className="h-20 w-20 bg-blue-50 text-blue-700 rounded-2xl flex items-center justify-center mx-auto shadow-xs border border-blue-100">
+                  <Stethoscope className="h-10 w-10 text-blue-700" />
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold">Dr. {doctor.first_name} {doctor.last_name}</h2>
-                  <p className="text-primary font-medium">{doctor.specialty}</p>
+                <div className="min-w-0">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 truncate">Dr. {doctor.first_name} {doctor.last_name}</h2>
+                  <p className="text-blue-700 font-semibold text-sm">{doctor.specialty}</p>
                 </div>
-                <div className="pt-2">
+                <div className="pt-1">
                   <span className={cn(
-                    "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider",
-                    type === 'videoconsulta' ? "bg-blue-100 text-blue-600" :
-                    type === 'teleconsulta' ? "bg-emerald-100 text-emerald-600" :
-                    "bg-indigo-100 text-indigo-600"
+                    "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider inline-block",
+                    type === 'videoconsulta' ? "bg-blue-100 text-blue-700" :
+                    type === 'teleconsulta' ? "bg-emerald-100 text-emerald-700" :
+                    "bg-purple-100 text-purple-700"
                   )}>
                     {type === 'videoconsulta' ? 'Videoconsulta' : 'Teleconsulta'}
                   </span>
                 </div>
-                <div className="pt-4 border-t border-primary/10">
-                  <p className="text-sm text-muted-foreground uppercase tracking-wider font-bold">Costo de Consulta</p>
-                  <p className="text-3xl font-black text-primary">${doctor.consultation_price_usd} USD</p>
+                <div className="pt-4 border-t border-slate-100">
+                  <p className="text-xs text-slate-500 uppercase tracking-wider font-bold">Costo de Consulta</p>
+                  <p className="text-2xl sm:text-3xl font-black text-blue-700 mt-1">${doctor.consultation_price_usd} USD</p>
                   {exchangeRate && (
                     <div className="mt-2 space-y-1">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Tasa BCV: {exchangeRate.toLocaleString('es-VE', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} BS</p>
-                      <p className="text-lg font-bold text-slate-700 uppercase tracking-tighter italic">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tasa BCV: {exchangeRate.toLocaleString('es-VE', { minimumFractionDigits: 4, maximumFractionDigits: 4 })} BS</p>
+                      <p className="text-base sm:text-lg font-bold text-slate-700 tracking-tight italic">
                         ≈ {(doctor.consultation_price_usd * exchangeRate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} VES
                       </p>
                     </div>
@@ -283,12 +283,12 @@ export default function BookingPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-primary/10">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold uppercase text-muted-foreground">Nota importante</CardTitle>
+            <Card className="border border-slate-200/80 rounded-2xl bg-white shadow-xs">
+              <CardHeader className="p-4 sm:p-5 pb-2">
+                <CardTitle className="text-xs font-bold uppercase text-slate-500 tracking-wider">Nota importante</CardTitle>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
+              <CardContent className="p-4 sm:p-5 pt-0">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Las citas tienen una duración estándar de 30 minutos. Asegúrate de estar disponible 5 minutos antes de la hora seleccionada.
                 </p>
               </CardContent>
@@ -296,71 +296,73 @@ export default function BookingPage() {
           </div>
 
           {/* Main Content Area */}
-          <div className="md:col-span-2 space-y-6">
+          <div className="w-full min-w-0 md:col-span-2 space-y-6">
             {step === 'datetime' && (
               <>
-                <Card className="border-none shadow-2xl">
-                  <CardHeader>
-                    <CardTitle className="text-2xl font-bold">1. Selecciona una Fecha</CardTitle>
+                <Card className="border border-slate-200/80 shadow-xs bg-white rounded-2xl w-full min-w-0 overflow-hidden">
+                  <CardHeader className="p-4 sm:p-6 pb-2">
+                    <CardTitle className="text-lg sm:text-xl font-bold text-slate-900">1. Selecciona una Fecha</CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="flex gap-3 overflow-x-auto pb-4 scrollbar-hide">
-                      {next7Days.map((date) => (
-                        <button
-                          key={date.toISOString()}
-                          onClick={() => setSelectedDate(date)}
-                          className={cn(
-                            "flex flex-col items-center justify-center min-w-[80px] h-24 rounded-2xl border-2 transition-all duration-300",
-                            isSameDay(date, selectedDate)
-                              ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/30 scale-105"
-                              : "bg-card border-muted hover:border-primary/30 hover:bg-primary/5"
-                          )}
-                        >
-                          <span className="text-xs font-bold uppercase opacity-70">
-                            {format(date, 'eee', { locale: es })}
-                          </span>
-                          <span className="text-2xl font-bold">{format(date, 'd')}</span>
-                          <span className="text-xs font-medium">{format(date, 'MMM', { locale: es })}</span>
-                        </button>
-                      ))}
+                  <CardContent className="p-4 sm:p-6 pt-0 w-full min-w-0 overflow-hidden">
+                    <div className="w-full min-w-0 overflow-x-auto pb-3 pt-1 scrollbar-hide">
+                      <div className="flex gap-2.5 sm:gap-3 w-max">
+                        {next7Days.map((date) => (
+                          <button
+                            key={date.toISOString()}
+                            onClick={() => setSelectedDate(date)}
+                            className={cn(
+                              "flex flex-col items-center justify-center w-20 h-22 sm:h-24 rounded-2xl border-2 transition-all duration-200 shrink-0",
+                              isSameDay(date, selectedDate)
+                                ? "bg-blue-700 border-blue-700 text-white shadow-md shadow-blue-700/20 scale-102"
+                                : "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700"
+                            )}
+                          >
+                            <span className="text-[11px] font-bold uppercase opacity-80">
+                              {format(date, 'eee', { locale: es })}
+                            </span>
+                            <span className="text-xl sm:text-2xl font-black">{format(date, 'd')}</span>
+                            <span className="text-[11px] font-medium opacity-90">{format(date, 'MMM', { locale: es })}</span>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-2xl">
-                  <CardHeader>
-                    <CardTitle className="text-2xl font-bold">2. Horarios Disponibles</CardTitle>
+                <Card className="border border-slate-200/80 shadow-xs bg-white rounded-2xl w-full min-w-0 overflow-hidden">
+                  <CardHeader className="p-4 sm:p-6 pb-2">
+                    <CardTitle className="text-lg sm:text-xl font-bold text-slate-900">2. Horarios Disponibles</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="p-4 sm:p-6 pt-0 w-full min-w-0">
                     {loadingSlots ? (
                       <div className="flex justify-center py-12">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-700"></div>
                       </div>
                     ) : slots.length === 0 ? (
-                      <div className="text-center py-12 space-y-3 bg-muted/30 rounded-2xl">
-                        <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto" />
-                        <p className="text-muted-foreground font-medium">No hay horarios disponibles para este día.</p>
+                      <div className="text-center py-10 space-y-2 bg-slate-50 rounded-xl border border-slate-100">
+                        <AlertCircle className="h-8 w-8 text-slate-400 mx-auto" />
+                        <p className="text-slate-500 font-medium text-sm">No hay horarios disponibles para este día.</p>
                       </div>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3 w-full min-w-0">
                         {slots.map((slot) => (
                           <button
                             key={slot.time}
                             disabled={!slot.available}
                             onClick={() => setSelectedSlot(slot.time)}
                             className={cn(
-                              "flex flex-col items-center justify-center py-3 px-2 rounded-xl font-bold border-2 transition-all min-h-[64px]",
+                              "flex flex-col items-center justify-center py-2.5 px-2 rounded-xl font-bold border-2 transition-all min-h-[58px]",
                               selectedSlot === slot.time
-                                ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20 scale-105"
+                                ? "bg-blue-700 border-blue-700 text-white shadow-md shadow-blue-700/20"
                                 : slot.available
-                                  ? "bg-card border-muted hover:border-primary/50 hover:bg-primary/5"
+                                  ? "bg-white border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-800"
                                   : slot.is_booked
-                                    ? "bg-red-50 border-red-100 text-red-400 cursor-not-allowed"
-                                    : "bg-muted/50 border-transparent text-muted-foreground cursor-not-allowed"
+                                    ? "bg-rose-50 border-rose-100 text-rose-400 cursor-not-allowed"
+                                    : "bg-slate-50 border-transparent text-slate-400 cursor-not-allowed"
                             )}
                           >
-                            <span className="text-sm">{slot.time}</span>
-                            {slot.is_booked && <span className="text-[10px] uppercase mt-1">Reservado</span>}
+                            <span className="text-sm font-extrabold">{slot.time}</span>
+                            {slot.is_booked && <span className="text-[9px] uppercase mt-0.5">Reservado</span>}
                           </button>
                         ))}
                       </div>
@@ -369,39 +371,39 @@ export default function BookingPage() {
                 </Card>
 
                 {selectedSlot && (
-                  <Card className="border-none shadow-2xl overflow-hidden bg-gradient-to-br from-indigo-50/50 to-background animate-in slide-in-from-bottom-2 duration-300">
-                    <CardHeader className="pb-2">
-                       <CardTitle className="text-xl font-bold flex items-center gap-2 text-indigo-900">
-                          <div className="p-2 bg-indigo-600 rounded-lg text-white">
+                  <Card className="border border-slate-200/80 shadow-xs bg-white rounded-2xl w-full min-w-0 overflow-hidden animate-in slide-in-from-bottom-2 duration-300">
+                    <CardHeader className="p-4 sm:p-6 pb-2">
+                       <CardTitle className="text-lg sm:text-xl font-bold flex items-center gap-2 text-slate-900">
+                          <div className="p-2 bg-blue-50 text-blue-700 rounded-lg">
                             <FileText className="h-4 w-4" />
                           </div>
                           3. Motivo de la Consulta
                        </CardTitle>
-                       <p className="text-xs text-muted-foreground uppercase font-black tracking-widest pl-10">Describe brevemente tus síntomas o el motivo de tu visita</p>
+                       <p className="text-xs text-slate-500 font-medium pl-10">Describe brevemente tus síntomas o el motivo de tu visita</p>
                     </CardHeader>
-                    <CardContent className="pt-4 space-y-3">
+                    <CardContent className="p-4 sm:p-6 pt-2 space-y-3">
                        <Textarea 
                          placeholder="Ej: Tengo dolor de cabeza persistente y fiebre desde ayer..."
-                         className="min-h-[100px] rounded-2xl border-2 border-indigo-100 focus:border-indigo-500 transition-all bg-white/50 backdrop-blur-sm p-4 text-sm font-medium"
+                         className="min-h-[100px] rounded-xl border border-slate-200 focus:border-blue-500 transition-all bg-white p-3.5 text-sm font-medium"
                          value={reason}
                          onChange={(e) => setReason(e.target.value)}
                        />
-                       <div className="flex items-center gap-2 pl-2">
-                          <CheckCircle className="h-3 w-3 text-emerald-500" />
-                          <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Información confidencial para el médico</p>
+                       <div className="flex items-center gap-2 pl-1">
+                          <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
+                          <p className="text-[11px] text-slate-400 font-medium">Información confidencial para el médico</p>
                        </div>
                     </CardContent>
                   </Card>
                 )}
 
                 {selectedSlot && (
-                  <Card className="border-none shadow-2xl animate-in slide-in-from-bottom-4 duration-500">
-                    <CardHeader>
-                      <CardTitle className="text-2xl font-bold">3. Método de Pago</CardTitle>
-                      <p className="text-sm text-muted-foreground">Selecciona cómo deseas pagar la consulta</p>
+                  <Card className="border border-slate-200/80 shadow-xs bg-white rounded-2xl w-full min-w-0 overflow-hidden animate-in slide-in-from-bottom-4 duration-500">
+                    <CardHeader className="p-4 sm:p-6 pb-2">
+                      <CardTitle className="text-lg sm:text-xl font-bold text-slate-900">4. Método de Pago</CardTitle>
+                      <p className="text-xs sm:text-sm text-slate-500 font-normal">Selecciona cómo deseas pagar la consulta</p>
                     </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <CardContent className="p-4 sm:p-6 pt-2 space-y-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {[
                           { id: 'pago_movil', name: 'Pago Móvil', icon: <Clock className="h-5 w-5" /> },
                           { id: 'zelle', name: 'Zelle', icon: <Check className="h-5 w-5" /> },
@@ -413,18 +415,18 @@ export default function BookingPage() {
                             className={cn(
                               "flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all",
                               selectedMethod === m.id
-                                ? "border-primary bg-primary/5 text-primary"
-                                : "border-muted hover:border-primary/30"
+                                ? "border-blue-700 bg-blue-50/50 text-blue-700 font-bold"
+                                : "border-slate-200 hover:border-blue-300 text-slate-700 font-medium"
                             )}
                           >
                             <div className="mb-2">{m.icon}</div>
-                            <span className="font-bold text-sm">{m.name}</span>
+                            <span className="text-sm">{m.name}</span>
                           </button>
                         ))}
                       </div>
 
                       <Button 
-                        className="w-full h-14 rounded-xl text-lg font-bold shadow-xl shadow-primary/20"
+                        className="w-full h-12 rounded-xl text-base font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-md shadow-blue-700/20"
                         disabled={submitting || !selectedMethod}
                         onClick={handleCreateAppointmentAndPayment}
                       >
@@ -437,59 +439,59 @@ export default function BookingPage() {
             )}
 
             {step === 'payment' && (
-              <Card className="border-none shadow-2xl animate-in fade-in duration-500">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-primary">Información de Pago</CardTitle>
-                  <p className="text-muted-foreground">Realiza el pago a los siguientes datos:</p>
+              <Card className="border border-slate-200/80 shadow-xs bg-white rounded-2xl w-full min-w-0 overflow-hidden animate-in fade-in duration-500">
+                <CardHeader className="p-4 sm:p-6 pb-2">
+                  <CardTitle className="text-xl sm:text-2xl font-bold text-slate-900">Información de Pago</CardTitle>
+                  <p className="text-xs sm:text-sm text-slate-500">Realiza el pago a los siguientes datos:</p>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="p-4 sm:p-6 pt-2 space-y-6">
                   {/* Instructions Display */}
-                  <div className="bg-primary/5 p-6 rounded-2xl border-2 border-primary/20 space-y-4">
+                  <div className="bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
                     {selectedMethod === 'pago_movil' && paymentInstructions && (
                       <div className="text-center space-y-2">
-                        <p className="text-xs font-bold uppercase text-primary">Datos para Pago Móvil</p>
-                        <div className="bg-white/50 py-2 px-4 rounded-xl border border-primary/10 mb-4 inline-block">
-                           <p className="text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Monto a pagar</p>
-                           <p className="text-2xl font-black text-primary">
+                        <p className="text-xs font-bold uppercase text-blue-700">Datos para Pago Móvil</p>
+                        <div className="bg-white py-2 px-4 rounded-xl border border-slate-200 mb-4 inline-block shadow-xs">
+                           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Monto a pagar</p>
+                           <p className="text-2xl font-black text-blue-700">
                              {(doctor.consultation_price_usd * (exchangeRate || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} VES
                            </p>
                         </div>
-                        <p className="text-xl font-black">{paymentInstructions.details.bank}</p>
+                        <p className="text-xl font-black text-slate-900">{paymentInstructions.details.bank}</p>
                         {paymentInstructions.details.bank_code && (
-                          <p className="text-sm font-bold text-slate-500 uppercase tracking-widest -mt-1">{paymentInstructions.details.bank_code}</p>
+                          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider -mt-1">{paymentInstructions.details.bank_code}</p>
                         )}
-                        <p className="text-xl font-bold">{paymentInstructions.details.phone}</p>
-                        <p className="text-lg font-medium">{paymentInstructions.details.document_id}</p>
+                        <p className="text-xl font-bold text-slate-900">{paymentInstructions.details.phone}</p>
+                        <p className="text-base font-medium text-slate-600">{paymentInstructions.details.document_id}</p>
                       </div>
                     )}
                     {selectedMethod === 'zelle' && paymentInstructions && (
                       <div className="text-center space-y-2">
-                        <p className="text-xs font-bold uppercase text-primary">Datos para Zelle</p>
-                        <p className="text-2xl font-black">{paymentInstructions.details.email}</p>
-                        <p className="text-xl font-bold">{paymentInstructions.details.holder}</p>
+                        <p className="text-xs font-bold uppercase text-blue-700">Datos para Zelle</p>
+                        <p className="text-2xl font-black text-slate-900 break-all">{paymentInstructions.details.email}</p>
+                        <p className="text-xl font-bold text-slate-700">{paymentInstructions.details.holder}</p>
                       </div>
                     )}
                     {selectedMethod === 'bank_transfer' && paymentInstructions && (
                       <div className="space-y-2">
-                        <p className="text-xs font-bold uppercase text-primary text-center">Datos para Transferencia</p>
-                        <div className="bg-white/50 py-3 px-4 rounded-xl border border-primary/10 mb-4 text-center">
-                           <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total en Bolívares</p>
-                           <p className="text-xl font-black text-primary">
+                        <p className="text-xs font-bold uppercase text-blue-700 text-center">Datos para Transferencia</p>
+                        <div className="bg-white py-3 px-4 rounded-xl border border-slate-200 mb-4 text-center shadow-xs">
+                           <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Total en Bolívares</p>
+                           <p className="text-xl font-black text-blue-700">
                              {(doctor.consultation_price_usd * (exchangeRate || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} VES
                            </p>
                         </div>
-                        <div className="grid grid-cols-2 gap-2 text-sm">
-                          <span className="text-muted-foreground">Banco:</span>
-                          <span className="font-bold">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                          <span className="text-slate-500">Banco:</span>
+                          <span className="font-bold text-slate-900">
                             {paymentInstructions.details.bank_name}
                             {paymentInstructions.details.bank_code && <span className="text-xs text-slate-500 ml-2">({paymentInstructions.details.bank_code})</span>}
                           </span>
-                          <span className="text-muted-foreground">Cuenta:</span>
-                          <span className="font-bold break-all">{paymentInstructions.details.account_number}</span>
-                          <span className="text-muted-foreground">Titular:</span>
-                          <span className="font-bold">{paymentInstructions.details.account_holder}</span>
-                          <span className="text-muted-foreground">Documento:</span>
-                          <span className="font-bold">{paymentInstructions.details.document_id}</span>
+                          <span className="text-slate-500">Cuenta:</span>
+                          <span className="font-bold text-slate-900 break-all">{paymentInstructions.details.account_number}</span>
+                          <span className="text-slate-500">Titular:</span>
+                          <span className="font-bold text-slate-900">{paymentInstructions.details.account_holder}</span>
+                          <span className="text-slate-500">Documento:</span>
+                          <span className="font-bold text-slate-900">{paymentInstructions.details.document_id}</span>
                         </div>
                       </div>
                     )}
