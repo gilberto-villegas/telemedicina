@@ -42,11 +42,19 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
 
     if (data.url) {
       url = data.url;
+    } else if (data.action_url) {
+      url = data.action_url;
     } else if (data.appointment_id) {
-      url = `/dashboard/patient/appointments/${data.appointment_id}`;
+      if (user?.type === 'doctor') {
+        url = `/dashboard/doctor/appointments/${data.appointment_id}`;
+      } else {
+        url = `/dashboard/patient/appointments/${data.appointment_id}`;
+      }
     } else if (data.payment_id) {
       if (user?.type === 'admin') {
         url = '/dashboard/admin/payments';
+      } else if (user?.type === 'doctor') {
+        url = '/dashboard/doctor/payments';
       } else {
         url = '/dashboard/patient/payments';
       }
@@ -54,8 +62,10 @@ export const NotificationItem = ({ notification, onClose }: NotificationItemProp
       url = `/dashboard/patient/prescriptions/${data.prescription_id}`;
     } else if (data.medical_record_id) {
       url = `/dashboard/patient/medical-records/${data.medical_record_id}`;
+    } else if (data.type === 'welcome') {
+      url = `/dashboard/${user?.type || 'patient'}`;
     } else {
-      url = `/dashboard/notifications/${notification.id}`;
+      url = '/dashboard/notifications';
     }
 
     if (url.startsWith('/')) {

@@ -161,11 +161,6 @@ export function DashboardLayout({ children, user, hideNavigation = false }: Dash
                 >
                   <Icon className={`h-5 w-5 shrink-0 transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-blue-300'}`} />
                   <span className="text-sm flex-1">{item.label}</span>
-                  {item.label === 'Mensajes' && unreadCount > 0 && (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-sm">
-                      {unreadCount}
-                    </span>
-                  )}
                 </Link>
               );
             })}
@@ -260,11 +255,6 @@ export function DashboardLayout({ children, user, hideNavigation = false }: Dash
               >
                 <Icon className={`h-5 w-5 shrink-0 transition-colors ${active ? 'text-white' : 'text-slate-400 group-hover:text-blue-300'}`} />
                 <span className="flex-1 text-sm">{item.label}</span>
-                {item.label === 'Mensajes' && unreadCount > 0 && (
-                  <span className="flex h-5 min-w-[20px] items-center justify-center px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white shadow-sm">
-                    {unreadCount}
-                  </span>
-                )}
               </Link>
             );
           })}

@@ -60,7 +60,12 @@ class WelcomeNotification extends Notification
         return [
             'user_id' => $this->user->id,
             'message' => '¡Bienvenido a VilSalud! Tu cuenta ha sido activada con éxito.',
-            'type' => 'welcome'
+            'type' => 'welcome',
+            'action_url' => match($this->user->type) {
+                'doctor' => '/dashboard/doctor',
+                'admin' => '/dashboard/admin',
+                default => '/dashboard/patient'
+            }
         ];
     }
 }

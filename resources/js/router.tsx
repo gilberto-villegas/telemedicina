@@ -108,6 +108,7 @@ export default function AppRoutes() {
                 </Route>
 
                 <Route path="notifications" element={<Notifications />} />
+                <Route path="notifications/:id" element={<Notifications />} />
             </Route>
 
             <Route path="*" element={<div className="flex h-screen items-center justify-center text-2xl font-bold">404 No Encontrado</div>} />
