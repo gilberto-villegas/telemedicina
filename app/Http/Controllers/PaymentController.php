@@ -109,6 +109,8 @@ class PaymentController extends Controller
             'payment_phone' => 'sometimes|nullable|string|max:20',
             'transaction_id' => 'sometimes|nullable|string|max:100',
             'proof_url' => 'sometimes|nullable|string|max:500',
+            'provider' => 'sometimes|nullable|string|max:100',
+            'bank_name' => 'sometimes|nullable|string|max:100',
         ]);
 
         $payment->update([
@@ -117,6 +119,7 @@ class PaymentController extends Controller
             'payment_phone' => $validated['payment_phone'] ?? null,
             'transaction_id' => $validated['transaction_id'] ?? null,
             'proof_url' => $validated['proof_url'] ?? null,
+            'provider' => $validated['provider'] ?? ($validated['bank_name'] ?? $payment->provider),
             'status_id' => Status::where('name', 'payment_processing')->first()->id,
         ]);
 

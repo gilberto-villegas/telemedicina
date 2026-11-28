@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
@@ -9,8 +9,8 @@ import {
   ArrowLeft, Calendar, Clock, DollarSign,
   FileText, Pill, AlertCircle,
   Printer, Download, Stethoscope, Activity, Heart, Thermometer,
-  Shield, CheckCircle2, ChevronRight, User as UserIcon, MessageSquare,
-  FileSearch, DownloadCloud
+  Shield, CheckCircle2, ChevronRight, ChevronLeft, User as UserIcon, MessageSquare,
+  FileSearch, DownloadCloud, Loader2, UploadCloud, Landmark, Check, CreditCard, Smartphone
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -85,20 +85,19 @@ const SOAP_SECTIONS = [
 
 function PremiumCard({ title, icon: Icon, children, action }: { title: string; icon: any; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="group relative bg-white/70 backdrop-blur-md rounded-3xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-      <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent pointer-events-none" />
-      <div className="relative px-8 py-6 border-b border-slate-100/50 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center transition-colors group-hover:bg-blue-50">
-            <Icon className="h-6 w-6 text-slate-400 transition-colors group-hover:text-blue-500" />
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition-all duration-200">
+      <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-blue-100/70 text-blue-700">
+            <Icon className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-800 text-lg leading-tight">{title}</h3>
+            <h3 className="font-bold text-slate-900 text-base leading-tight">{title}</h3>
           </div>
         </div>
         {action}
       </div>
-      <div className="relative p-4 md:p-8">{children}</div>
+      <div className="p-5 sm:p-6">{children}</div>
     </div>
   );
 }
@@ -332,10 +331,20 @@ export default function PatientAppointmentDetailPage() {
     }
     setUser(currentUser);
     loadAppointment();
+    api.get('/banks').then(r => setBanks(Array.isArray(r.data) ? r.data : [])).catch(() => {});
   }, [id, navigate]);
 
+  const [banks, setBanks] = useState<Array<{ id: string; name: string; code: string }>>([]);
   const [paymentInstructions, setPaymentInstructions] = useState<any>(null);
-  const [paymentData, setPaymentData] = useState({ reference: '', phone: '', date: new Date().toISOString().split('T')[0] });
+  const [paymentData, setPaymentData] = useState({ 
+    reference: '', 
+    phone: '', 
+    bank_name: '',
+    date: new Date().toISOString().split('T')[0],
+    proof_url: ''
+  });
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [submittingPayment, setSubmittingPayment] = useState(false);
 
   const loadAppointment = async () => {
@@ -361,6 +370,29 @@ export default function PatientAppointmentDetailPage() {
     }
   };
 
+  const handleProofUpload = async (file: File) => {
+    if (!file) return;
+    setUploadingProof(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    try {
+      const res = await api.post('/payments/upload-proof', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setPaymentData(prev => ({ ...prev, proof_url: res.data.url }));
+    } catch (err: any) {
+      console.error('Error uploading proof:', err);
+      alert(err?.response?.data?.message || 'Error al subir el comprobante.');
+    } finally {
+      setUploadingProof(false);
+    }
+  };
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handleProofUpload(file);
+  };
+
   const handleConfirmPayment = async () => {
     if (!appointment?.payment?.id || !paymentData.reference) return;
 
@@ -371,6 +403,8 @@ export default function PatientAppointmentDetailPage() {
         payment_date: paymentData.date,
       };
       if (paymentData.phone) payload.payment_phone = paymentData.phone;
+      if (paymentData.bank_name) payload.bank_name = paymentData.bank_name;
+      if (paymentData.proof_url) payload.proof_url = paymentData.proof_url;
 
       await api.post(`/payments/${appointment.payment.id}/confirm`, payload);
       alert('Pago registrado correctamente. Notificaremos al doctor.');
@@ -461,161 +495,281 @@ export default function PatientAppointmentDetailPage() {
 
   return (
     <DashboardLayout user={user}>
-      <div className="max-w-5xl mx-auto pb-20">
+      <div className="max-w-5xl mx-auto space-y-6 pb-20">
         {/* Header Section */}
-        <div className="mb-10 animate-in fade-in slide-in-from-top-4 duration-700">
-          <Link
-            to="/dashboard/patient/appointments"
-            className="group inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-100 text-slate-500 hover:text-blue-600 hover:border-blue-100 transition-all mb-8 shadow-sm"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            <span className="text-sm font-semibold">Regresar</span>
-          </Link>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className={`px-4 py-1.5 rounded-full border ${statusCfg.bg} ${statusCfg.color} flex items-center gap-2`}>
-                  <StatusIcon className="h-4 w-4" />
-                  <span className="text-xs font-bold uppercase tracking-wider">{statusCfg.label}</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <div className="flex items-center gap-3.5">
+            <Link
+              to="/dashboard/patient/appointments"
+              className="p-2.5 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-all shadow-xs text-slate-600 hover:text-slate-900"
+              title="Regresar a mis citas"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <div className={`px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${statusCfg.bg} ${statusCfg.color} flex items-center gap-1.5`}>
+                  <StatusIcon className="h-3.5 w-3.5" />
+                  <span>{statusCfg.label}</span>
                 </div>
-                <div className="px-4 py-1.5 rounded-full bg-slate-100 text-slate-500 text-xs font-bold uppercase tracking-wider">
-                  #{appointment.id.slice(0, 8)}
-                </div>
+                <span className="text-xs text-slate-400 font-mono">#{appointment.id.slice(0, 8)}</span>
               </div>
-              <div>
-                <h1 className="text-2xl md:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight mb-2 uppercase leading-tight">
-                  Detalle de <span className="text-blue-600">Consulta</span>
-                </h1>
-                <p className="text-sm md:text-lg text-slate-500 font-medium">
-                  {formattedDate} de {formattedYear} <span className="mx-2 text-slate-300">•</span> {formattedTime} hrs
-                </p>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                Detalle de la Consulta
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 font-normal">
+                {formattedDate} de {formattedYear} • {formattedTime} hrs
+              </p>
             </div>
+          </div>
 
-            <div className="flex flex-col sm:flex-row flex-wrap items-center gap-3">
-              {statusName !== 'completed' && statusName !== 'cancelled' && (
-                <button
-                  onClick={() => setIsRescheduleOpen(true)}
-                  className="w-full sm:w-auto flex items-center justify-center gap-2.5 px-6 py-3.5 bg-blue-700 hover:bg-blue-800 text-white rounded-2xl font-bold transition-all shadow-md shadow-blue-700/20 active:scale-95 group"
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {statusName !== 'completed' && statusName !== 'cancelled' && (
+              <Button
+                onClick={() => setIsRescheduleOpen(true)}
+                variant="outline"
+                className="h-10 px-4 rounded-xl border-slate-200 font-bold text-xs hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition-all cursor-pointer"
+              >
+                <Calendar className="h-4 w-4 mr-1.5" />
+                <span>Reagendar Cita</span>
+              </Button>
+            )}
+            {(record || prescription) && (
+              <>
+                <Button
+                  onClick={printAll}
+                  className="h-10 px-4 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs transition-all shadow-sm cursor-pointer"
                 >
-                  <Calendar className="h-4 w-4 transition-transform group-hover:scale-110" />
-                  <span>Reagendar Cita</span>
-                </button>
-              )}
-              {(record || prescription) && (
-                <>
-                  <button
-                    onClick={printAll}
-                    className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold transition-all hover:bg-slate-800 hover:shadow-xl hover:shadow-slate-200 active:scale-95 group"
+                  <Printer className="h-4 w-4 mr-1.5" />
+                  <span>Historia Médica</span>
+                </Button>
+                {prescription && (
+                  <Button
+                    onClick={printPrescription}
+                    className="h-10 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition-all shadow-sm cursor-pointer"
                   >
-                    <Printer className="h-5 w-5 transition-transform group-hover:scale-110" />
-                    <span>Historia Médica (+ Receta)</span>
-                  </button>
-                  {prescription && (
-                    <button
-                      onClick={printPrescription}
-                      className="w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-emerald-600 text-white rounded-2xl font-bold transition-all hover:bg-emerald-700 hover:shadow-xl hover:shadow-emerald-200 active:scale-95 group"
-                    >
-                      <Download className="h-5 w-5 transition-transform group-hover:scale-110" />
-                      <span>Solo Receta Médica</span>
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
+                    <Download className="h-4 w-4 mr-1.5" />
+                    <span>Receta Médica</span>
+                  </Button>
+                )}
+              </>
+            )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 w-full min-w-0">
           {/* Main Info Column */}
-          <div className="w-full min-w-0 lg:col-span-2 space-y-6 lg:space-y-8">
+          <div className="w-full min-w-0 lg:col-span-2 space-y-6">
             {/* CTA: Completar Pago */}
             {appointment.status?.name === 'pending_payment' && appointment.payment && (
-              <div className="p-6 md:p-8 rounded-3xl md:rounded-[2rem] bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-2xl shadow-amber-500/20 animate-in zoom-in-95 duration-500 relative overflow-hidden group">
-                <div className="absolute right-[-20px] top-[-20px] opacity-10 transition-transform group-hover:scale-110 duration-700 pointer-events-none">
-                  <DollarSign className="h-48 w-48" />
-                </div>
-                <div className="relative z-10 space-y-6">
-                  <div className="flex flex-col md:flex-row items-center gap-6">
-                    <div className="h-16 w-16 bg-white/20 backdrop-blur-xl rounded-[1.2rem] flex items-center justify-center shrink-0">
-                      <Clock className="h-8 w-8 text-white" />
+              <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+                {/* Banner de Estado de Pago */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 text-white shadow-sm flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                  <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/25 shadow-xs">
+                    <Clock className="h-7 w-7 text-white" />
+                  </div>
+                  <div className="text-center sm:text-left flex-1">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                      Pago Pendiente de Confirmación
                     </div>
-                    <div className="text-center md:text-left flex-1">
-                      <h2 className="text-2xl font-black mb-1 uppercase tracking-tight text-white !text-white">Pago sin Confirmar</h2>
-                      <p className="text-amber-50 font-medium leading-relaxed">
-                        Tienes una reserva iniciada por <strong className="uppercase">{appointment.payment.method}</strong>. Para confirmar tu cita, realiza el pago por <strong>${appointment.payment.amount_usd} USD</strong> y registra tu comprobante aquí.
-                      </p>
+                    <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                      Reserva iniciada por {appointment.payment.method === 'pago_movil' ? 'Pago Móvil' : appointment.payment.method === 'zelle' ? 'Zelle' : 'Transferencia Bancaria'}
+                    </h2>
+                    <p className="text-blue-100 text-xs sm:text-sm mt-1 font-normal leading-relaxed">
+                      Monto a transferir: <strong className="text-white font-bold">${appointment.payment.amount_usd} USD</strong>. Registra tu comprobante para validar tu cita.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Datos para realizar el pago */}
+                {paymentInstructions && (
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-3">
+                    <div className="flex items-center gap-2 text-blue-700 text-xs font-bold uppercase tracking-wider pb-3 border-b border-slate-100">
+                      <Landmark className="h-4 w-4" />
+                      <span>Datos Oficiales para Realizar el Pago</span>
+                    </div>
+
+                    {appointment.payment.method === 'pago_movil' && (
+                      <div className="grid sm:grid-cols-3 gap-4 pt-1">
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Banco Destino</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.bank || 'Banesco'}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Teléfono Receptor</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.phone}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Cédula / RIF</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.document_id}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {appointment.payment.method === 'zelle' && (
+                      <div className="grid sm:grid-cols-2 gap-4 pt-1">
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Correo Zelle</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.email}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Titular de la Cuenta</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.holder}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {appointment.payment.method === 'bank_transfer' && (
+                      <div className="grid sm:grid-cols-2 gap-3 pt-1">
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Banco</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.bank_name}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Número de Cuenta</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5 font-mono">{paymentInstructions.details?.account_number}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Titular</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.account_holder}</p>
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                          <p className="text-[11px] text-slate-400 font-semibold uppercase">Documento</p>
+                          <p className="text-sm font-bold text-slate-800 mt-0.5">{paymentInstructions.details?.document_id}</p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Formulario Registrar Comprobante */}
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs space-y-5">
+                  <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+                    <div className="p-2 bg-blue-100/70 text-blue-700 rounded-xl">
+                      <CreditCard className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-slate-900 text-base leading-tight">Registrar Comprobante de Pago</h3>
+                      <p className="text-xs text-slate-500">Ingresa los datos de la transferencia o pago realizado</p>
                     </div>
                   </div>
 
-                  {paymentInstructions && (
-                    <div className="bg-black/10 rounded-2xl p-6 backdrop-blur-sm border border-white/20 text-shadow-sm">
-                      {appointment.payment.method === 'pago_movil' && (
-                        <div className="text-center space-y-1">
-                          <p className="text-sm font-bold uppercase text-amber-100">Datos para Pago Móvil</p>
-                          <p className="text-2xl font-black">{paymentInstructions.details?.bank}</p>
-                          <p className="text-lg font-bold">{paymentInstructions.details?.phone}</p>
-                          <p className="text-md font-medium">{paymentInstructions.details?.document_id}</p>
-                        </div>
-                      )}
-                      {appointment.payment.method === 'zelle' && (
-                        <div className="text-center space-y-1">
-                          <p className="text-sm font-bold uppercase text-amber-100">Datos para Zelle</p>
-                          <p className="text-2xl font-black">{paymentInstructions.details?.email}</p>
-                          <p className="text-lg font-bold">{paymentInstructions.details?.holder}</p>
-                        </div>
-                      )}
-                      {appointment.payment.method === 'bank_transfer' && (
-                        <div className="space-y-2">
-                          <p className="text-sm font-bold uppercase text-amber-100 text-center">Datos para Transferencia</p>
-                          <div className="grid grid-cols-2 gap-2 text-sm text-center sm:text-left pt-2 border-t border-white/10">
-                            <span className="text-amber-100">Banco:</span><span className="font-bold">{paymentInstructions.details?.bank_name}</span>
-                            <span className="text-amber-100">Cuenta:</span><span className="font-bold">{paymentInstructions.details?.account_number}</span>
-                            <span className="text-amber-100">Titular:</span><span className="font-bold">{paymentInstructions.details?.account_holder}</span>
-                            <span className="text-amber-100">Documento:</span><span className="font-bold">{paymentInstructions.details?.document_id}</span>
-                          </div>
-                        </div>
-                      )}
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {/* Selector de Banco */}
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Banco Emisor</label>
+                      <select
+                        value={paymentData.bank_name}
+                        onChange={(e) => setPaymentData({ ...paymentData, bank_name: e.target.value })}
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-800 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all cursor-pointer"
+                      >
+                        <option value="">Seleccione el banco emisor...</option>
+                        {banks.map((b) => (
+                          <option key={b.id} value={b.name}>{b.code} - {b.name}</option>
+                        ))}
+                      </select>
                     </div>
-                  )}
 
-                  <div className="bg-white text-slate-800 p-6 sm:p-8 rounded-[1.5rem] shadow-xl space-y-5">
-                    <h3 className="font-bold text-lg text-center uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-4">Registrar Comprobante</h3>
-                    <div className="space-y-5">
-                      <div className="space-y-2">
-                        <label className="text-xs font-bold text-slate-500 uppercase">Número de Referencia</label>
+                    {/* Número de Referencia */}
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Número de Referencia *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Ej. últimos 6 dígitos o ID"
+                        value={paymentData.reference}
+                        onChange={(e) => setPaymentData({ ...paymentData, reference: e.target.value })}
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-800 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                      />
+                    </div>
+
+                    {/* Fecha del Pago */}
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">Fecha del Pago</label>
+                      <input
+                        type="date"
+                        value={paymentData.date}
+                        onChange={(e) => setPaymentData({ ...paymentData, date: e.target.value })}
+                        className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-800 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
+                      />
+                    </div>
+
+                    {/* Teléfono Emisor si es Pago Móvil */}
+                    {appointment.payment.method === 'pago_movil' && (
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">Teléfono Emisor</label>
                         <input
                           type="text"
-                          placeholder="Últimos 6 dígitos o ID"
-                          className="w-full h-14 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium text-slate-900 bg-slate-50"
-                          value={paymentData.reference}
-                          onChange={(e) => setPaymentData({ ...paymentData, reference: e.target.value })}
+                          placeholder="Ej. 0414 123 4567"
+                          value={paymentData.phone}
+                          onChange={(e) => setPaymentData({ ...paymentData, phone: e.target.value })}
+                          className="w-full h-11 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-800 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition-all"
                         />
                       </div>
-                      
-                      {appointment.payment.method === 'pago_movil' && (
-                        <div className="space-y-2">
-                          <label className="text-xs font-bold text-slate-500 uppercase">Teléfono Emisor</label>
-                          <input
-                            type="text"
-                            placeholder="Ej. 04141234567"
-                            className="w-full h-14 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all font-medium text-slate-900 bg-slate-50"
-                            value={paymentData.phone}
-                            onChange={(e) => setPaymentData({ ...paymentData, phone: e.target.value })}
-                          />
+                    )}
+                  </div>
+
+                  {/* Subir Archivo de Pago */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Comprobante de Pago (Captura o PDF)
+                    </label>
+                    <input
+                      type="file"
+                      ref={fileInputRef}
+                      accept="image/*,.pdf"
+                      className="hidden"
+                      onChange={handleFileSelect}
+                    />
+                    <div
+                      onClick={() => fileInputRef.current?.click()}
+                      className={`border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-2 ${
+                        paymentData.proof_url
+                          ? 'border-emerald-500 bg-emerald-50/50'
+                          : 'border-slate-200 hover:border-blue-500 bg-slate-50/50'
+                      }`}
+                    >
+                      {uploadingProof ? (
+                        <div className="flex items-center gap-2 text-blue-700 font-semibold text-sm py-2">
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          <span>Subiendo comprobante...</span>
+                        </div>
+                      ) : paymentData.proof_url ? (
+                        <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm py-2">
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                          <span>Comprobante adjuntado con éxito (Clic para cambiar)</span>
+                        </div>
+                      ) : (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-center text-slate-400 mb-1">
+                            <UploadCloud className="h-7 w-7 text-blue-600" />
+                          </div>
+                          <p className="text-xs font-semibold text-slate-700">
+                            Haz clic aquí para seleccionar o arrastra tu comprobante
+                          </p>
+                          <p className="text-[11px] text-slate-400 font-medium">Formatos: JPG, PNG o PDF (Máx. 2MB)</p>
                         </div>
                       )}
-
-                      <Button 
-                        onClick={handleConfirmPayment}
-                        disabled={submittingPayment || !paymentData.reference}
-                        className="w-full h-14 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-black text-lg shadow-lg shadow-amber-500/20 active:scale-95 transition-all outline-none border-none border-0"
-                      >
-                        {submittingPayment ? 'Enviando comprobante...' : 'Confirmar Pago'}
-                      </Button>
                     </div>
                   </div>
+
+                  <Button
+                    onClick={handleConfirmPayment}
+                    disabled={submittingPayment || !paymentData.reference}
+                    className="w-full h-11 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                  >
+                    {submittingPayment ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Confirmando Pago...
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        Confirmar y Registrar Pago
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
             )}
