@@ -7,6 +7,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
 import { PaginationControl } from '@/components/ui/PaginationControl';
+import { notify } from '@/lib/notify';
 
 interface Appointment {
   id: string;
@@ -91,13 +92,13 @@ export default function DoctorWallet() {
     try {
       setRequesting(true);
       await api.post('/wallet/request-withdrawal', { appointment_ids: selectedApts });
-      alert('Solicitud enviada exitosamente. El administrador la procesará a la brevedad.');
+      notify.success('Solicitud enviada exitosamente. El administrador la procesará a la brevedad.');
       setIsConfirmModalOpen(false);
       await fetchData();
       setSelectedApts([]);
       setActiveTab('history');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al solicitar retiro');
+      notify.error(err.response?.data?.message || 'Error al solicitar retiro');
     } finally {
       setRequesting(false);
     }
@@ -111,7 +112,7 @@ export default function DoctorWallet() {
 
   const handleOpenConfirm = () => {
     if (selectedApts.length === 0) {
-      alert('Debes seleccionar al menos una cita para solicitar el pago.');
+      notify.error('Debes seleccionar al menos una cita para solicitar el pago.');
       return;
     }
     setIsConfirmModalOpen(true);

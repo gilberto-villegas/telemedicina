@@ -13,6 +13,7 @@ import {
     ShieldCheck
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PaginationControl } from '@/components/ui/PaginationControl';
@@ -59,24 +60,38 @@ export default function AdminPatients() {
         }
     };
 
-    const handleBlock = async (id: string, currentlyBlocked: boolean) => {
-        if (!confirm(`¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} a este paciente?`)) return;
-        try {
-            await api.post(`/admin/users/${id}/block`);
-            loadPatients();
-        } catch (error) {
-            alert('Error al cambiar estado de bloqueo');
-        }
+    const handleBlock = (id: string, currentlyBlocked: boolean) => {
+        notify.confirm({
+            title: currentlyBlocked ? 'Desbloquear Paciente' : 'Bloquear Paciente',
+            message: `¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} el acceso de este paciente?`,
+            confirmText: currentlyBlocked ? 'Desbloquear' : 'Bloquear',
+            onConfirm: async () => {
+                try {
+                    await api.post(`/admin/users/${id}/block`);
+                    notify.success(`Paciente ${currentlyBlocked ? 'desbloqueado' : 'bloqueado'} con éxito.`);
+                    loadPatients();
+                } catch (error) {
+                    notify.error('Error al cambiar estado de bloqueo');
+                }
+            }
+        });
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('¿Estás SEGURO de eliminar este paciente? Esta acción no se puede deshacer.')) return;
-        try {
-            await api.delete(`/admin/users/${id}`);
-            loadPatients();
-        } catch (error) {
-            alert('Error al eliminar paciente');
-        }
+    const handleDelete = (id: string) => {
+        notify.confirm({
+            title: 'Eliminar Paciente',
+            message: '¿Estás SEGURO de eliminar este paciente? Esta acción no se puede deshacer.',
+            confirmText: 'Sí, eliminar permanentemente',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/admin/users/${id}`);
+                    notify.success('Paciente eliminado con éxito.');
+                    loadPatients();
+                } catch (error) {
+                    notify.error('Error al eliminar paciente');
+                }
+            }
+        });
     };
 
     const filteredPatients = patients.filter(p => {

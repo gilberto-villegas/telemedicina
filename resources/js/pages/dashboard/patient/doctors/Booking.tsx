@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { authService, User } from '@/lib/auth';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -129,9 +130,10 @@ export default function BookingPage() {
         },
       });
       setProofUrl(response.data.url);
+      notify.success('Comprobante subido exitosamente.');
     } catch (error) {
       console.error('Error uploading proof:', error);
-      alert('Error al subir el comprobante. Inténtalo de nuevo.');
+      notify.error('Error al subir el comprobante. Inténtalo de nuevo.');
     } finally {
       setUploadingProof(false);
     }
@@ -187,7 +189,7 @@ export default function BookingPage() {
       setStep('payment');
     } catch (error: any) {
       console.error('Error in flow:', error);
-      alert(error.response?.data?.message || 'Error al procesar la solicitud.');
+      notify.error(error.response?.data?.message || 'Error al procesar la solicitud.');
     } finally {
       setSubmitting(false);
     }
@@ -204,10 +206,11 @@ export default function BookingPage() {
         payment_phone: paymentData.phone,
         proof_url: proofUrl,
       });
+      notify.success('Pago confirmado exitosamente.');
       setStep('confirmation');
     } catch (error: any) {
       console.error('Error confirming payment:', error);
-      alert('Error al confirmar el pago.');
+      notify.error('Error al confirmar el pago.');
     } finally {
       setSubmitting(false);
     }

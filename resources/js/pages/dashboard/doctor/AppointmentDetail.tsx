@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { BodyMap } from '@/components/medical/BodyMap';
 import { RescheduleAppointmentModal } from '@/components/appointments/RescheduleAppointmentModal';
+import { notify } from '@/lib/notify';
 
 interface AppointmentData {
   id: string;
@@ -296,7 +297,7 @@ function buildFooterHtml(doctor: DoctorPrintInfo | undefined): string {
 
 function openPrintWindow(htmlBody: string) {
   const printWindow = window.open('', '_blank');
-  if (!printWindow) { alert('Por favor permite las ventanas emergentes para imprimir'); return; }
+  if (!printWindow) { notify.error('Por favor permite las ventanas emergentes para imprimir'); return; }
   printWindow.document.write(`
     <!DOCTYPE html>
     <html lang="es">
@@ -374,29 +375,45 @@ export default function DoctorAppointmentDetailPage() {
         navigate(`/dashboard/doctor/chat?patient=${appointment.patient?.id}&appointment=${id}`);
       }
     } catch {
-      alert('Error al iniciar la consulta');
+      notify.error('Error al iniciar la consulta');
     }
   };
 
-  const endTeleconsulta = async () => {
+  const endTeleconsulta = () => {
     if (!appointment) return;
-    if (!confirm('¿Estás seguro de finalizar esta teleconsulta?')) return;
-    try {
-      await api.post(`/appointments/${id}/finalize`);
-      await loadAppointment();
-    } catch {
-      alert('Error al finalizar la teleconsulta');
-    }
+    notify.confirm({
+      title: 'Finalizar Consulta',
+      message: '¿Estás seguro de finalizar esta teleconsulta? Se marcará como completada.',
+      confirmText: 'Sí, finalizar',
+      cancelText: 'Continuar consulta',
+      onConfirm: async () => {
+        try {
+          await api.post(`/appointments/${id}/finalize`);
+          notify.success('Teleconsulta finalizada con éxito.');
+          await loadAppointment();
+        } catch {
+          notify.error('Error al finalizar la teleconsulta');
+        }
+      }
+    });
   };
 
-  const cancelAppointment = async () => {
-    if (!confirm('¿Estás seguro de que deseas cancelar esta cita?')) return;
-    try {
-      await api.put(`/appointments/${id}/cancel`);
-      await loadAppointment();
-    } catch {
-      alert('Error al cancelar la cita');
-    }
+  const cancelAppointment = () => {
+    notify.confirm({
+      title: 'Cancelar Cita',
+      message: '¿Estás seguro de que deseas cancelar esta cita médica?',
+      confirmText: 'Sí, cancelar cita',
+      cancelText: 'Volver',
+      onConfirm: async () => {
+        try {
+          await api.put(`/appointments/${id}/cancel`);
+          notify.success('Cita cancelada con éxito.');
+          await loadAppointment();
+        } catch {
+          notify.error('Error al cancelar la cita');
+        }
+      }
+    });
   };
 
   const handleVerify = async (action: 'approve' | 'reject') => {
@@ -404,8 +421,11 @@ export default function DoctorAppointmentDetailPage() {
     if (action === 'reject') reason = prompt('Motivo del rechazo:') || 'Pago no verificado';
     try {
       await api.post(`/payments/${appointment?.payment?.id}/verify`, { action, reason });
+      notify.success(action === 'approve' ? 'Pago aprobado exitosamente.' : 'Pago rechazado.');
       await loadAppointment();
-    } catch { alert('Error al procesar la verificación'); }
+    } catch { 
+      notify.error('Error al procesar la verificación'); 
+    }
   };
 
   if (loading || !user) {

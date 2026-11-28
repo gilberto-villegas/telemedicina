@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { authService, User } from '@/lib/auth';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { 
     Building2, 
     Plus, 
@@ -58,25 +59,34 @@ export default function AdminBanks() {
             } else {
                 await api.post('/admin/banks', formData);
             }
+            notify.success(editingBank ? 'Banco actualizado con éxito.' : 'Banco creado con éxito.');
             setIsModalOpen(false);
             setEditingBank(null);
             setFormData({ name: '', code: '', is_active: true });
             loadBanks();
         } catch (error) {
-            alert('Error al guardar el banco. Verifica que el código no esté duplicado.');
+            notify.error('Error al guardar el banco. Verifica que el código no esté duplicado.');
         } finally {
             setIsSaving(false);
         }
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('¿Estás seguro de eliminar este banco?')) return;
-        try {
-            await api.delete(`/admin/banks/${id}`);
-            loadBanks();
-        } catch (error) {
-            alert('Error al eliminar el banco.');
-        }
+    const handleDelete = (id: string) => {
+        notify.confirm({
+            title: 'Eliminar Banco',
+            message: '¿Estás seguro de que deseas eliminar este banco del catálogo del sistema?',
+            confirmText: 'Sí, eliminar',
+            cancelText: 'Cancelar',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/admin/banks/${id}`);
+                    notify.success('Banco eliminado con éxito.');
+                    loadBanks();
+                } catch (error) {
+                    notify.error('Error al eliminar el banco.');
+                }
+            }
+        });
     };
 
     const openEditModal = (bank: Bank) => {

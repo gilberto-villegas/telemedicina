@@ -19,6 +19,7 @@ import {
     Eye
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
@@ -76,34 +77,55 @@ export default function AdminDoctors() {
         }
     };
 
-    const handleVerify = async (id: string) => {
-        if (!confirm('¿Deseas verificar a este médico?')) return;
-        try {
-            await api.post(`/admin/doctors/${id}/verify`);
-            loadDoctors();
-        } catch (error) {
-            alert('Error al verificar médico');
-        }
+    const handleVerify = (id: string) => {
+        notify.confirm({
+            title: 'Verificar Médico',
+            message: '¿Deseas verificar las credenciales y habilitar públicamente a este médico?',
+            confirmText: 'Sí, verificar',
+            onConfirm: async () => {
+                try {
+                    await api.post(`/admin/doctors/${id}/verify`);
+                    notify.success('Médico verificado exitosamente.');
+                    loadDoctors();
+                } catch (error) {
+                    notify.error('Error al verificar médico');
+                }
+            }
+        });
     };
 
-    const handleBlock = async (id: string, currentlyBlocked: boolean) => {
-        if (!confirm(`¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} a este médico?`)) return;
-        try {
-            await api.post(`/admin/users/${id}/block`);
-            loadDoctors();
-        } catch (error) {
-            alert('Error al cambiar estado de bloqueo');
-        }
+    const handleBlock = (id: string, currentlyBlocked: boolean) => {
+        notify.confirm({
+            title: currentlyBlocked ? 'Desbloquear Médico' : 'Bloquear Médico',
+            message: `¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} el acceso de este médico?`,
+            confirmText: currentlyBlocked ? 'Desbloquear' : 'Bloquear',
+            onConfirm: async () => {
+                try {
+                    await api.post(`/admin/users/${id}/block`);
+                    notify.success(`Médico ${currentlyBlocked ? 'desbloqueado' : 'bloqueado'} con éxito.`);
+                    loadDoctors();
+                } catch (error) {
+                    notify.error('Error al cambiar estado de bloqueo');
+                }
+            }
+        });
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('¿Estás SEGURO de eliminar este médico? Esta acción no se puede deshacer.')) return;
-        try {
-            await api.delete(`/admin/users/${id}`);
-            loadDoctors();
-        } catch (error) {
-            alert('Error al eliminar médico');
-        }
+    const handleDelete = (id: string) => {
+        notify.confirm({
+            title: 'Eliminar Médico',
+            message: '¿Estás SEGURO de eliminar este médico? Esta acción no se puede deshacer.',
+            confirmText: 'Sí, eliminar permanentemente',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/admin/users/${id}`);
+                    notify.success('Médico eliminado con éxito.');
+                    loadDoctors();
+                } catch (error) {
+                    notify.error('Error al eliminar médico');
+                }
+            }
+        });
     };
 
     const filteredDoctors = doctors.filter(doc => {

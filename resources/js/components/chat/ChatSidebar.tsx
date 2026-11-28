@@ -3,6 +3,7 @@ import { Send, X, Loader2, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import io from 'socket.io-client';
@@ -117,7 +118,7 @@ export function ChatSidebar({ appointmentId, userId, onClose }: ChatSidebarProps
             currentChatId = res.data.id;
             setChatId(currentChatId);
         } catch (e: any) {
-            alert("Error al iniciar chat: " + (e.response?.data?.message || e.message));
+            notify.error("Error al iniciar chat: " + (e.response?.data?.message || e.message));
             return;
         }
     }
@@ -141,7 +142,7 @@ export function ChatSidebar({ appointmentId, userId, onClose }: ChatSidebarProps
 
       scrollToBottom();
     } catch (error: any) {
-      alert("Error al enviar mensaje: " + (error.response?.data?.message || error.message));
+      notify.error("Error al enviar mensaje: " + (error.response?.data?.message || error.message));
     }
   };
 

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NotificationsProvider } from './contexts/NotificationsContext';
 import { IncomingCallOverlay } from './components/notifications/IncomingCallOverlay';
+import { ToastContainer } from './lib/notify';
 import AppRoutes from './router';
 
 // Asegurar que Tailwind y CSS global estén cargados.
@@ -29,6 +30,7 @@ if (el) {
                     <BrowserRouter>
                         <AppRoutes />
                         <IncomingCallOverlay />
+                        <ToastContainer />
                     </BrowserRouter>
                 </NotificationsProvider>
             </QueryClientProvider>

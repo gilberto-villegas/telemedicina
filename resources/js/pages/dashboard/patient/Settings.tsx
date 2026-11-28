@@ -4,6 +4,7 @@ import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Save, User as UserIcon, Mail, Phone, Calendar, Droplets, AlertTriangle, CheckCircle, ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 
 type FormData = {
   first_name: string; last_name: string; email: string; phone: string;
@@ -62,9 +63,12 @@ export default function PatientSettingsPage() {
       const updatedUser = { ...user!, ...formData };
       localStorage.setItem('user', JSON.stringify(updatedUser));
       setUser(updatedUser);
+      notify.success('Perfil actualizado correctamente.');
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch { alert('Error al actualizar el perfil'); } finally { setSaving(false); }
+    } catch { 
+      notify.error('Error al actualizar el perfil'); 
+    } finally { setSaving(false); }
   };
 
   if (loading || !user) return (

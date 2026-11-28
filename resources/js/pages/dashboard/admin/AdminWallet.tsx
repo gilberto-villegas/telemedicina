@@ -6,6 +6,7 @@ import { CheckCircle, Clock, Upload, X, ShieldCheck, Mail, Phone } from 'lucide-
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PaginationControl } from '@/components/ui/PaginationControl';
+import { notify } from '@/lib/notify';
 
 interface Bank {
   id: string;
@@ -90,8 +91,9 @@ export default function AdminWallet() {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
       setReceiptUrl(res.data.url);
+      notify.success('Comprobante subido exitosamente.');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al subir la imagen del recibo');
+      notify.error(err.response?.data?.message || 'Error al subir la imagen del recibo');
     } finally {
       setUploadingReceipt(false);
     }
@@ -124,13 +126,13 @@ export default function AdminWallet() {
         receipt_image_url: receiptUrl,
         admin_notes: adminNotes
       });
-      alert('Pago registrado y notificado exitosamente.');
+      notify.success('Pago registrado y notificado exitosamente.');
       await fetchData();
       setSelectedRequest(null);
       setReceiptUrl('');
       setAdminNotes('');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al procesar el pago');
+      notify.error(err.response?.data?.message || 'Error al procesar el pago');
     } finally {
       setProcessing(false);
     }

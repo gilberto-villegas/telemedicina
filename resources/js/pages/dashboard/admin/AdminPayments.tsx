@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { authService, User } from '@/lib/auth';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { 
   Check, 
   X, 
@@ -103,9 +104,12 @@ export default function AdminPayments() {
     if (action === 'reject') reason = prompt('Motivo del rechazo:') || 'Pago no verificado';
     try {
       await api.post(`/payments/${paymentId}/verify`, { action, reason });
+      notify.success(action === 'approve' ? 'Pago aprobado exitosamente.' : 'Pago rechazado.');
       setIsModalOpen(false);
       loadPayments();
-    } catch { alert('Error al procesar la verificación'); }
+    } catch { 
+      notify.error('Error al procesar la verificación'); 
+    }
   };
 
   const openDetails = (payment: Payment) => {

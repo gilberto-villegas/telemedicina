@@ -15,6 +15,7 @@ import {
     ShieldAlert
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
@@ -80,10 +81,10 @@ export default function AdminAdmins() {
         } catch (error: any) {
             const errorData = error.response?.data;
             if (errorData?.errors) {
-                const messages = Object.values(errorData.errors).flat().join('\n');
-                alert(`ERRORES DE VALIDACIÓN:\n${messages}`);
+                const messages = Object.values(errorData.errors).flat().join(' ');
+                notify.error(`Errores de validación: ${messages}`);
             } else {
-                alert(errorData?.message || 'Error al procesar solicitud');
+                notify.error(errorData?.message || 'Error al procesar solicitud');
             }
         }
     };
@@ -101,32 +102,46 @@ export default function AdminAdmins() {
         setIsAdding(true);
     };
 
-    const handleBlock = async (id: string, currentlyBlocked: boolean) => {
+    const handleBlock = (id: string, currentlyBlocked: boolean) => {
         if (id === user?.id) {
-            alert('No puedes bloquearte a ti mismo.');
+            notify.error('No puedes bloquearte a ti mismo.');
             return;
         }
-        if (!confirm(`¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} a este administrador?`)) return;
-        try {
-            await api.post(`/admin/users/${id}/block`);
-            loadAdmins();
-        } catch (error) {
-            alert('Error al cambiar estado de bloqueo');
-        }
+        notify.confirm({
+            title: currentlyBlocked ? 'Desbloquear Administrador' : 'Bloquear Administrador',
+            message: `¿Deseas ${currentlyBlocked ? 'desbloquear' : 'bloquear'} el acceso a este administrador?`,
+            confirmText: currentlyBlocked ? 'Desbloquear' : 'Bloquear',
+            onConfirm: async () => {
+                try {
+                    await api.post(`/admin/users/${id}/block`);
+                    notify.success(`Administrador ${currentlyBlocked ? 'desbloqueado' : 'bloqueado'} con éxito.`);
+                    loadAdmins();
+                } catch (error) {
+                    notify.error('Error al cambiar estado de bloqueo');
+                }
+            }
+        });
     };
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = (id: string) => {
         if (admins.length <= 1) {
-            alert('No puedes eliminar al único administrador del sistema.');
+            notify.error('No puedes eliminar al único administrador del sistema.');
             return;
         }
-        if (!confirm('¿Deseas eliminar este administrador?')) return;
-        try {
-            await api.delete(`/admin/users/${id}`);
-            loadAdmins();
-        } catch (error) {
-            alert('Error al eliminar administrador');
-        }
+        notify.confirm({
+            title: 'Eliminar Administrador',
+            message: '¿Estás seguro de que deseas eliminar este administrador del sistema?',
+            confirmText: 'Sí, eliminar',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/admin/users/${id}`);
+                    notify.success('Administrador eliminado con éxito.');
+                    loadAdmins();
+                } catch (error) {
+                    notify.error('Error al eliminar administrador');
+                }
+            }
+        });
     };
 
     if (loading || !user) {

@@ -4,6 +4,7 @@ import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Card, CardContent } from '@/components/ui/card';
 import { LogOut, CheckCircle, MessageSquare } from 'lucide-react';
 import { ChatSidebar } from '@/components/chat/ChatSidebar';
@@ -170,16 +171,23 @@ export default function VideoCallPage() {
     }
   }, [loading, appointment, user]);
 
-  const finalizeConsultation = async () => {
-    if (confirm('¿Estás seguro de finalizar la consulta? Se marcará como completada.')) {
-      try {
-        await api.post(`/appointments/${id}/finalize`);
-        if (apiRef.current) apiRef.current.dispose();
-        navigate(`/dashboard/doctor/appointments/${id}/post-consultation`);
-      } catch (error) {
-        alert('Error al finalizar la consulta');
+  const finalizeConsultation = () => {
+    notify.confirm({
+      title: 'Finalizar Consulta',
+      message: '¿Estás seguro de finalizar la consulta? Se marcará como completada.',
+      confirmText: 'Sí, finalizar',
+      cancelText: 'Volver a la videollamada',
+      onConfirm: async () => {
+        try {
+          await api.post(`/appointments/${id}/finalize`);
+          if (apiRef.current) apiRef.current.dispose();
+          notify.success('Consulta finalizada con éxito.');
+          navigate(`/dashboard/doctor/appointments/${id}/post-consultation`);
+        } catch (error) {
+          notify.error('Error al finalizar la consulta');
+        }
       }
-    }
+    });
   };
 
   if (loading || !user) {

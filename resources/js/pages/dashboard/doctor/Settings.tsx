@@ -4,6 +4,7 @@ import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Save, User as UserIcon, DollarSign, Award, Landmark, Send, CreditCard, CheckCircle, Lock, PenTool, ArrowLeft, Camera, Loader2 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { SignaturePad } from '@/components/common/SignaturePad';
 
 type FormData = {
@@ -128,11 +129,12 @@ export default function DoctorSettingsPage() {
     try {
       const response = await api.post('/auth/avatar', formDataUpload);
       setFormData(prev => ({ ...prev, avatar_url: response.data.url }));
+      notify.success('Foto de perfil actualizada con éxito.');
     } catch (err: any) {
       const msg = err.response?.data?.message || 'Error al subir la imagen';
       const errors = err.response?.data?.errors;
-      const detail = errors ? Object.values(errors).flat().join('\n') : '';
-      alert(`${msg}\n${detail}`);
+      const detail = errors ? Object.values(errors).flat().join(' ') : '';
+      notify.error(`${msg} ${detail}`);
     } finally {
       setUploading(false);
     }
@@ -147,9 +149,12 @@ export default function DoctorSettingsPage() {
       const updatedUser = { ...authService.getUser(), ...payload } as User;
       localStorage.setItem('user', JSON.stringify(updatedUser));
       setUser(updatedUser);
+      notify.success('Perfil actualizado correctamente.');
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
-    } catch { alert('Error al actualizar el perfil'); } finally { setSaving(false); }
+    } catch { 
+      notify.error('Error al actualizar el perfil'); 
+    } finally { setSaving(false); }
   };
 
   if (loading || !user) return (
@@ -481,8 +486,9 @@ export default function DoctorSettingsPage() {
                             try {
                                 const response = await api.post('/auth/stamp', fd);
                                 setFormData(prev => ({ ...prev, digital_stamp: response.data.url }));
+                                notify.success('Sello digital subido correctamente.');
                             } catch (err) {
-                                alert('Error al subir el sello');
+                                notify.error('Error al subir el sello');
                             }
                         };
                         input.click();

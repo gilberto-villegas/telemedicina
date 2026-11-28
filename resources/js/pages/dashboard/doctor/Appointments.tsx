@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PaginationControl } from '@/components/ui/PaginationControl';
+import { notify } from '@/lib/notify';
 
 interface Appointment {
   id: string;
@@ -80,7 +81,7 @@ export default function DoctorAppointmentsPage() {
 
   const startAppointment = async (id: string) => {
     try { await api.post(`/appointments/${id}/join`); navigate(`/dashboard/doctor/appointments/${id}/video`); }
-    catch { alert('Error al iniciar la consulta'); }
+    catch { notify.error('Error al iniciar la consulta'); }
   };
 
   if (loading || !user) return <LoadingState />;

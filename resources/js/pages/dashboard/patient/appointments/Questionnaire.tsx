@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Progress } from '@/components/ui/progress';
 import { authService } from '@/lib/auth';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { BodyMap } from '@/components/medical/BodyMap';
 import { Upload, ChevronRight, ChevronLeft, Save, X, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
 
@@ -43,7 +44,7 @@ export default function PatientQuestionnaire() {
       setQuestions(res.data);
     } catch (error) {
       console.error('Error loading questions:', error);
-      alert('Error al cargar las preguntas');
+      notify.error('Error al cargar las preguntas');
     } finally {
       setLoading(false);
     }
@@ -92,11 +93,11 @@ export default function PatientQuestionnaire() {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
 
-      alert('Cuestionario enviado con éxito');
+      notify.success('Cuestionario enviado con éxito');
       navigate(`/dashboard/patient/appointments/${id}`, { replace: true, state: { questionnaireSubmitted: true, timestamp: Date.now() } });
     } catch (error) {
       console.error('Error submitting questionnaire:', error);
-      alert('Error al enviar el cuestionario');
+      notify.error('Error al enviar el cuestionario');
     } finally {
       setUploading(false);
     }
@@ -156,17 +157,17 @@ export default function PatientQuestionnaire() {
 
           <CardContent className="p-4 sm:p-6 space-y-6 sm:space-y-8 w-full min-w-0">
             {currentStep === 1 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12 w-full min-w-0">
-                <div className="space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 w-full min-w-0">
+                <div className="space-y-6">
                   {questions.filter(q => q.order <= 2).map((q) => (
-                    <div key={q.id} className="space-y-3">
-                      <label className="text-sm font-black text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                    <div key={q.id} className="space-y-2">
+                      <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
                         {q.question_text}
-                        {q.is_required && <span className="text-red-500">*</span>}
+                        {q.is_required && <span className="text-rose-500">*</span>}
                       </label>
                       <Textarea
-                        placeholder="Escriba aquí..."
-                        className="min-h-[120px] rounded-2xl bg-slate-50 border-transparent focus:border-primary/20 focus:bg-white transition-all text-lg"
+                        placeholder="Escriba aquí los detalles..."
+                        className="min-h-[130px] rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-sm leading-relaxed"
                         value={responses[q.id] || ''}
                         onChange={(e) => handleResponseChange(q.id, e.target.value)}
                       />
@@ -174,13 +175,13 @@ export default function PatientQuestionnaire() {
                   ))}
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {questions.filter(q => q.type === 'body_map').map((q) => (
-                    <div key={q.id} className="space-y-4">
-                      <label className="text-sm font-black text-slate-700 uppercase tracking-wider">
+                    <div key={q.id} className="space-y-3">
+                      <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
                         {q.question_text}
                       </label>
-                      <div className="bg-slate-50 rounded-3xl p-6 border-2 border-dashed border-slate-200">
+                      <div className="bg-slate-50/70 rounded-2xl p-3 sm:p-5 border border-slate-200 flex justify-center">
                         <BodyMap
                           selectedParts={responses[q.id] || []}
                           onSelectPart={(part) => {
@@ -192,10 +193,10 @@ export default function PatientQuestionnaire() {
                           }}
                         />
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 pt-1">
                         {(responses[q.id] || []).map((part: string) => (
-                          <span key={part} className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold border border-green-200 flex items-center gap-1 animate-in zoom-in-50 duration-200">
-                             <CheckCircle2 className="h-3 w-3" /> {part}
+                          <span key={part} className="px-3 py-1 bg-emerald-50 text-emerald-800 rounded-full text-xs font-bold border border-emerald-200 flex items-center gap-1.5 shadow-2xs animate-in zoom-in-95 duration-150">
+                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> {part}
                           </span>
                         ))}
                       </div>
@@ -241,10 +242,10 @@ export default function PatientQuestionnaire() {
             )}
 
             {currentStep === 3 && (
-              <div className="space-y-10 max-w-2xl mx-auto">
+              <div className="space-y-6 max-w-2xl mx-auto">
                 {questions.filter(q => q.order >= 5).map((q) => (
-                  <div key={q.id} className="space-y-4">
-                    <label className="text-sm font-black text-slate-700 uppercase tracking-wider">
+                  <div key={q.id} className="space-y-2">
+                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
                       {q.question_text}
                     </label>
                     {q.type === 'select' ? (
@@ -252,12 +253,12 @@ export default function PatientQuestionnaire() {
                         onValueChange={(val) => handleResponseChange(q.id, val)}
                         value={responses[q.id] || ''}
                       >
-                        <SelectTrigger className="h-14 rounded-2xl bg-slate-50 border-transparent text-lg font-medium">
+                        <SelectTrigger className="h-11 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800">
                           <SelectValue placeholder="Seleccione una opción" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-2xl shadow-2xl border-none">
+                        <SelectContent className="rounded-xl shadow-lg border border-slate-200">
                           {q.options?.map(opt => (
-                            <SelectItem key={opt} value={opt} className="rounded-xl py-3 font-medium">
+                            <SelectItem key={opt} value={opt} className="rounded-lg py-2.5 text-sm font-medium">
                                 {opt}
                             </SelectItem>
                           ))}
@@ -265,8 +266,8 @@ export default function PatientQuestionnaire() {
                       </Select>
                     ) : (
                       <Textarea
-                        placeholder="Escriba aquí sus dudas iniciales..."
-                        className="min-h-[150px] rounded-2xl bg-slate-50 border-transparent text-lg"
+                        placeholder="Escriba aquí sus dudas o notas iniciales..."
+                        className="min-h-[130px] rounded-xl bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-slate-800 placeholder:text-slate-400 text-sm leading-relaxed"
                         value={responses[q.id] || ''}
                         onChange={(e) => handleResponseChange(q.id, e.target.value)}
                       />
@@ -277,36 +278,36 @@ export default function PatientQuestionnaire() {
             )}
           </CardContent>
 
-          <CardFooter className="p-8 bg-slate-50/30 border-t border-slate-100/50 flex justify-between">
+          <CardFooter className="p-4 sm:p-6 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between">
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => setCurrentStep(prev => Math.max(1, prev - 1))}
               disabled={currentStep === 1}
-              className="h-12 rounded-2xl font-bold gap-2 text-slate-500 hover:text-primary transition-all"
+              className="h-10 rounded-xl font-bold text-xs uppercase tracking-wider gap-1.5 text-slate-600 hover:text-slate-900 border-slate-200"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4" />
               Anterior
             </Button>
 
             {currentStep < steps.length ? (
               <Button
                 onClick={() => setCurrentStep(prev => Math.min(steps.length, prev + 1))}
-                className="h-12 rounded-2xl px-8 font-black text-lg gap-2 shadow-xl shadow-primary/20 hover:scale-105 transition-all"
+                className="h-10 rounded-xl px-6 font-bold text-xs uppercase tracking-wider gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
               >
                 Siguiente
-                <ChevronRight className="h-6 w-6" />
+                <ChevronRight className="h-4 w-4" />
               </Button>
             ) : (
               <Button
                 onClick={handleSubmit}
                 disabled={uploading}
-                className="h-12 rounded-2xl px-10 font-black text-lg gap-2 bg-green-600 hover:bg-green-700 shadow-xl shadow-green-500/20 hover:scale-105 transition-all"
+                className="h-10 rounded-xl px-6 font-bold text-xs uppercase tracking-wider gap-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
               >
                 {uploading ? (
-                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></div>
                 ) : (
                   <>
-                    <Save className="h-6 w-6" />
+                    <Save className="h-4 w-4" />
                     Finalizar y Enviar
                   </>
                 )}

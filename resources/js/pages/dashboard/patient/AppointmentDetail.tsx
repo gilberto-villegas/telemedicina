@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { notify } from '@/lib/notify';
 import { RescheduleAppointmentModal } from '@/components/appointments/RescheduleAppointmentModal';
 
 interface AppointmentData {
@@ -85,14 +86,14 @@ const SOAP_SECTIONS = [
 
 function PremiumCard({ title, icon: Icon, children, action }: { title: string; icon: any; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden transition-all duration-200">
-      <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-blue-100/70 text-blue-700">
-            <Icon className="h-5 w-5" />
+    <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden transition-all duration-200">
+      <div className="px-5 sm:px-6 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-lg bg-blue-50 text-blue-700">
+            <Icon className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-bold text-slate-900 text-base leading-tight">{title}</h3>
+            <h3 className="font-bold text-slate-900 text-sm leading-tight">{title}</h3>
           </div>
         </div>
         {action}
@@ -292,7 +293,7 @@ function buildFooterHtml(doctor: DoctorPrintInfo | undefined): string {
 
 function openPrintWindow(htmlBody: string) {
   const printWindow = window.open('', '_blank');
-  if (!printWindow) { alert('Por favor permite las ventanas emergentes para imprimir'); return; }
+  if (!printWindow) { notify.error('Por favor permite las ventanas emergentes para imprimir'); return; }
   printWindow.document.write(`
     <!DOCTYPE html>
     <html lang="es">
@@ -380,9 +381,10 @@ export default function PatientAppointmentDetailPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setPaymentData(prev => ({ ...prev, proof_url: res.data.url }));
+      notify.success('Comprobante subido exitosamente.');
     } catch (err: any) {
       console.error('Error uploading proof:', err);
-      alert(err?.response?.data?.message || 'Error al subir el comprobante.');
+      notify.error(err?.response?.data?.message || 'Error al subir el comprobante.');
     } finally {
       setUploadingProof(false);
     }
@@ -407,11 +409,11 @@ export default function PatientAppointmentDetailPage() {
       if (paymentData.proof_url) payload.proof_url = paymentData.proof_url;
 
       await api.post(`/payments/${appointment.payment.id}/confirm`, payload);
-      alert('Pago registrado correctamente. Notificaremos al doctor.');
+      notify.success('Pago registrado correctamente. Notificaremos al doctor.');
       loadAppointment(); // Recargar para actualizar los nuevos estados
     } catch (error: any) {
       console.error('Error confirming payment:', error);
-      alert(error.response?.data?.message || 'Error al confirmar el pago.');
+      notify.error(error.response?.data?.message || 'Error al confirmar el pago.');
     } finally {
       setSubmittingPayment(false);
     }
@@ -562,20 +564,20 @@ export default function PatientAppointmentDetailPage() {
           <div className="w-full min-w-0 lg:col-span-2 space-y-6">
             {/* CTA: Completar Pago */}
             {appointment.status?.name === 'pending_payment' && appointment.payment && (
-              <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+              <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
                 {/* Banner de Estado de Pago */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 text-white shadow-sm flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
-                  <div className="h-14 w-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/25 shadow-xs">
-                    <Clock className="h-7 w-7 text-white" />
+                <div className="p-5 sm:p-6 rounded-xl bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-600 text-white shadow-xs flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                  <div className="h-12 w-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/25 shadow-xs">
+                    <Clock className="h-6 w-6 text-white" />
                   </div>
                   <div className="text-center sm:text-left flex-1">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider mb-1">
                       Pago Pendiente de Confirmación
                     </div>
-                    <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
                       Reserva iniciada por {appointment.payment.method === 'pago_movil' ? 'Pago Móvil' : appointment.payment.method === 'zelle' ? 'Zelle' : 'Transferencia Bancaria'}
                     </h2>
-                    <p className="text-blue-100 text-xs sm:text-sm mt-1 font-normal leading-relaxed">
+                    <p className="text-blue-100 text-xs sm:text-sm mt-0.5 font-normal leading-relaxed">
                       Monto a transferir: <strong className="text-white font-bold">${appointment.payment.amount_usd} USD</strong>. Registra tu comprobante para validar tu cita.
                     </p>
                   </div>
@@ -583,7 +585,7 @@ export default function PatientAppointmentDetailPage() {
 
                 {/* Datos para realizar el pago */}
                 {paymentInstructions && (
-                  <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-xs space-y-3">
+                  <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-3">
                     <div className="flex items-center gap-2 text-blue-700 text-xs font-bold uppercase tracking-wider pb-3 border-b border-slate-100">
                       <Landmark className="h-4 w-4" />
                       <span>Datos Oficiales para Realizar el Pago</span>
@@ -643,7 +645,7 @@ export default function PatientAppointmentDetailPage() {
                 )}
 
                 {/* Formulario Registrar Comprobante */}
-                <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-xs space-y-5">
+                <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
                   <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
                     <div className="p-2 bg-blue-100/70 text-blue-700 rounded-xl">
                       <CreditCard className="h-5 w-5" />

@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PaginationControl } from '@/components/ui/PaginationControl';
+import { notify } from '@/lib/notify';
 
 interface Appointment {
   id: string;
@@ -208,10 +209,22 @@ export default function PatientAppointmentsPage() {
     } catch { setAppointments([]); } finally { setLoading(false); }
   };
 
-  const handleCancel = async (id: string) => {
-    if (!confirm('¿Estás seguro de cancelar esta cita?')) return;
-    try { await api.put(`/appointments/${id}/cancel`); loadAppointments(); }
-    catch { alert('Error al cancelar la cita'); }
+  const handleCancel = (id: string) => {
+    notify.confirm({
+      title: 'Cancelar Cita',
+      message: '¿Estás seguro de que deseas cancelar esta cita médica?',
+      confirmText: 'Sí, cancelar cita',
+      cancelText: 'No, mantener',
+      onConfirm: async () => {
+        try {
+          await api.put(`/appointments/${id}/cancel`);
+          notify.success('Cita cancelada con éxito.');
+          loadAppointments();
+        } catch {
+          notify.error('Error al cancelar la cita');
+        }
+      }
+    });
   };
 
   if (loading || !user) return (

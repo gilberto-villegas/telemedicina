@@ -22,6 +22,7 @@ import {
     RefreshCw
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -178,8 +179,9 @@ export default function AdminSettings() {
     try {
       const response = await api.post('/auth/avatar', uploadData);
       setFormData(prev => ({ ...prev, avatar_url: response.data.url }));
+      notify.success('Imagen de perfil actualizada correctamente.');
     } catch (err: any) {
-      alert('Error al subir la imagen');
+      notify.error('Error al subir la imagen');
     } finally {
       setUploading(false);
     }
@@ -193,10 +195,11 @@ export default function AdminSettings() {
       const updatedUser = { ...authService.getUser(), ...formData } as User;
       localStorage.setItem('user', JSON.stringify(updatedUser));
       setUser(updatedUser);
+      notify.success('Perfil actualizado correctamente.');
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch (error: any) {
-        alert(error.response?.data?.message || 'Error al actualizar el perfil');
+        notify.error(error.response?.data?.message || 'Error al actualizar el perfil');
     } finally {
         setSaving(false);
     }
@@ -207,10 +210,11 @@ export default function AdminSettings() {
     setSavingSystem(true);
     try {
       await api.post('/admin/settings', systemSettings);
+      notify.success('Configuración guardada exitosamente.');
       setSystemSaved(true);
       setTimeout(() => setSystemSaved(false), 3000);
     } catch (error: any) {
-        alert(error.response?.data?.message || 'Error al guardar configuración global');
+        notify.error(error.response?.data?.message || 'Error al guardar configuración global');
     } finally {
         setSavingSystem(false);
     }

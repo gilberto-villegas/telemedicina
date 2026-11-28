@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MessageSquare, Send, Loader2, ArrowLeft } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import io from 'socket.io-client';
@@ -183,7 +184,7 @@ export default function ChatPage() {
 
       scrollToBottom();
     } catch (error: any) {
-      alert('Error al enviar el mensaje: ' + (error.response?.data?.message || error.message));
+      notify.error('Error al enviar el mensaje: ' + (error.response?.data?.message || error.message));
     }
   };
 

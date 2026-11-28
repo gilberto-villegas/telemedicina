@@ -6,6 +6,7 @@ import { Check, X, Clock, Calendar, DollarSign, TrendingUp, CheckCircle } from '
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PaginationControl } from '@/components/ui/PaginationControl';
+import { notify } from '@/lib/notify';
 
 interface Payment {
   id: string;
@@ -68,8 +69,11 @@ export default function DoctorPayments() {
     if (action === 'reject') reason = prompt('Motivo del rechazo:') || 'Pago no verificado';
     try {
       await api.post(`/payments/${paymentId}/verify`, { action, reason });
+      notify.success(action === 'approve' ? 'Pago aprobado exitosamente.' : 'Pago rechazado.');
       loadPayments();
-    } catch { alert('Error al procesar la verificación'); }
+    } catch { 
+      notify.error('Error al procesar la verificación'); 
+    }
   };
 
   if (loading || !user) return (

@@ -4,6 +4,7 @@ import { authService, User } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Plus, Trash2, Save, Clock, CheckCircle, ArrowLeft, Calendar, AlertCircle } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 
 interface AvailabilitySlot {
   id?: string;
@@ -52,11 +53,11 @@ export default function AvailabilityPage() {
 
   const addSlotForSelectedDay = () => {
     if (!newStartTime || !newEndTime) {
-      alert('Ingresa la hora de inicio y de fin.');
+      notify.error('Ingresa la hora de inicio y de fin.');
       return;
     }
     if (newStartTime >= newEndTime) {
-      alert('La hora de inicio debe ser anterior a la hora de fin.');
+      notify.error('La hora de inicio debe ser anterior a la hora de fin.');
       return;
     }
     setAvailability([
@@ -83,16 +84,17 @@ export default function AvailabilityPage() {
   const handleSave = async () => {
     const hasInvalidSlots = availability.some(slot => slot.start_time >= slot.end_time);
     if (hasInvalidSlots) {
-      alert('La hora de inicio debe ser anterior a la hora de fin en todos los horarios.');
+      notify.error('La hora de inicio debe ser anterior a la hora de fin en todos los horarios.');
       return;
     }
     setSaving(true);
     try {
       await api.post('/doctors/me/availability', { slots: availability });
+      notify.success('Disponibilidad guardada correctamente.');
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
-      alert('Error al guardar la disponibilidad');
+      notify.error('Error al guardar la disponibilidad');
     } finally {
       setSaving(false);
     }

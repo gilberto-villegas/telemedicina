@@ -12,6 +12,7 @@ import {
     X
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { PaginationControl } from '@/components/ui/PaginationControl';
@@ -60,11 +61,12 @@ export default function AdminSpecialties() {
         if (!newSpecialtyName.trim()) return;
         try {
             await api.post('/admin/specialties', { name: newSpecialtyName });
+            notify.success('Especialidad agregada con éxito.');
             setNewSpecialtyName('');
             setIsAdding(false);
             loadSpecialties();
         } catch (error: any) {
-            alert(error.response?.data?.message || 'Error al agregar especialidad');
+            notify.error(error.response?.data?.message || 'Error al agregar especialidad');
         }
     };
 
@@ -72,22 +74,30 @@ export default function AdminSpecialties() {
         if (!newSpecialtyName.trim()) return;
         try {
             await api.put(`/admin/specialties/${id}`, { name: newSpecialtyName });
+            notify.success('Especialidad actualizada con éxito.');
             setNewSpecialtyName('');
             setEditingId(null);
             loadSpecialties();
         } catch (error: any) {
-            alert(error.response?.data?.message || 'Error al actualizar especialidad');
+            notify.error(error.response?.data?.message || 'Error al actualizar especialidad');
         }
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm('¿Deseas eliminar esta especialidad?')) return;
-        try {
-            await api.delete(`/admin/specialties/${id}`);
-            loadSpecialties();
-        } catch (error: any) {
-            alert(error.response?.data?.message || 'Error al eliminar especialidad');
-        }
+    const handleDelete = (id: string) => {
+        notify.confirm({
+            title: 'Eliminar Especialidad',
+            message: '¿Deseas eliminar esta especialidad médica del catálogo?',
+            confirmText: 'Sí, eliminar',
+            onConfirm: async () => {
+                try {
+                    await api.delete(`/admin/specialties/${id}`);
+                    notify.success('Especialidad eliminada con éxito.');
+                    loadSpecialties();
+                } catch (error: any) {
+                    notify.error(error.response?.data?.message || 'Error al eliminar especialidad');
+                }
+            }
+        });
     };
 
     if (loading || !user) {
