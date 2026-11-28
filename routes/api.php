@@ -108,7 +108,8 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::get('/exchange-rate', function (\App\Services\BcvService $bcvService) {
-        return response()->json(['rate' => $bcvService->getExchangeRate()]);
+        $refresh = request()->boolean('refresh') || request()->has('force');
+        return response()->json(['rate' => $bcvService->getExchangeRate($refresh)]);
     });
 
     // Recetas

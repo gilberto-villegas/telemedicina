@@ -18,7 +18,8 @@ import {
     Settings as SettingsIcon,
     Percent,
     ShieldCheck,
-    Smartphone
+    Smartphone,
+    RefreshCw
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -112,6 +113,7 @@ export default function AdminSettings() {
   const [banks, setBanks] = useState<Bank[]>([]);
   const [systemSettings, setSystemSettings] = useState({ platform_fee_percent: '0' });
   const [bcvRate, setBcvRate] = useState<string>('Cargando...');
+  const [refreshingRate, setRefreshingRate] = useState(false);
   const [savingSystem, setSavingSystem] = useState(false);
   const [systemSaved, setSystemSaved] = useState(false);
   
@@ -154,7 +156,10 @@ export default function AdminSettings() {
 
     api.get('/banks').then(r => setBanks(r.data)).catch(() => {});
     api.get('/admin/settings').then(r => setSystemSettings(r.data)).catch(() => {});
-    api.get('/exchange-rate').then(r => setBcvRate(Number(r.data.rate).toFixed(2))).catch(() => setBcvRate('Error al cargar'));
+    api.get('/exchange-rate').then(r => {
+      const val = Number(r.data.rate);
+      setBcvRate(val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
+    }).catch(() => setBcvRate('Error al cargar'));
   }, [navigate]);
 
   const handleInputChange = (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
@@ -392,9 +397,32 @@ export default function AdminSettings() {
                   />
                   
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Tasa de Cambio Oficial (BCV)
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-xs font-semibold text-slate-700">
+                        Tasa de Cambio Oficial (BCV)
+                      </label>
+                      <button
+                        type="button"
+                        disabled={refreshingRate}
+                        onClick={async () => {
+                          setRefreshingRate(true);
+                          try {
+                            const res = await api.get('/exchange-rate?refresh=1');
+                            const val = Number(res.data.rate);
+                            setBcvRate(val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
+                          } catch {
+                            setBcvRate('Error al actualizar');
+                          } finally {
+                            setRefreshingRate(false);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 disabled:opacity-50 transition-colors cursor-pointer"
+                        title="Actualizar tasa desde el BCV"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${refreshingRate ? 'animate-spin' : ''}`} />
+                        <span>{refreshingRate ? 'Actualizando...' : 'Actualizar'}</span>
+                      </button>
+                    </div>
                     <div className="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-sm font-medium text-slate-800">
                       <span className="font-bold">{bcvRate} Bs. / USD</span>
                       <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-md font-semibold">
